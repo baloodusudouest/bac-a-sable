@@ -75,10 +75,10 @@ COPY --from=py-douze-points /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Gazette 0.30.2 (gazette @ 14a26fa) ----------
+# ---------- Gazette 0.31.5 (gazette @ 62cdf96) ----------
 FROM python:3.12-slim-bookworm AS py-gazette
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#14a26fa911981fcaa1e887919362af886d3f5b3e /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#62cdf965ed368064c33225132c32c25595097209 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-gazette
 COPY --from=py-gazette /src /build

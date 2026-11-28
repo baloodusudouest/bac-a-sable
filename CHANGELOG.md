@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.4.7 — 28/11/2026 (Gazette 0.31.5 embarquée)
+
+- **Gazette 0.31.5 embarquée** (avec les 0.30.3 à 0.31.4) : sujets interdits — bandeau orange quand carnet ne les donne pas, refus quand Immich ne dit pas qui est sur une photo ; séjour annulé, renvoi Paperless retenu. `applis.yaml` (version, commit `62cdf96`), `Dockerfile` régénéré par `tools/dockerfile.py`. Demande de Julien du 28/11/2026.
+- Essai ici (`BAC_ESSAI_APPLIS` : Gazette 0.31.5, carnet 3.5.1 et Douze points 1.14.2 aux commits épinglés) : Gazette démarre et s'ouvre par le relais, soirée clôturée livrée jusque dans la Gazette, liens de la Gazette ; 10 verts (le test de Chromium de la Gazette sauté faute du Chromium de Playwright). Lanceurs inchangés. Jamais essayé sur la vraie installation.
+
 ## 0.4.6 — 26/11/2026 (L'Anneau 0.20.0 embarqué)
 
 - **L'Anneau 0.20.0 embarqué** (avec la 0.19.0) : réglages en cinq thèmes, secrets en https vérifiés par le serveur, bouton « Réveiller » du PC de calcul (dans la démonstration, faux Home Assistant en mémoire : rien ne sort), homelab collé et homelab avec ses valeurs (dans la page seulement). `applis.yaml` (version, commit `deda90b`), `Dockerfile` régénéré par `tools/dockerfile.py`.

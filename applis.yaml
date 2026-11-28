@@ -95,8 +95,8 @@ applis:
   gazette:
     nom: Gazette
     depot: gazette
-    version: 0.30.2
-    sha: 14a26fa911981fcaa1e887919362af886d3f5b3e
+    version: 0.31.5
+    sha: 62cdf965ed368064c33225132c32c25595097209
     port: 8115
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
