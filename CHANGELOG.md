@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.4.8 — 28 novembre 2026 (applis du 28/11/2026 embarquées)
+- **Applis embarquées aux versions du 28/11/2026** (demande de Julien) : L'Anneau 0.22.2, carnet 3.6.1, Chambre noire 0.11.1, Gazette 0.31.6, Kit d'urgence 2.7.4, Millésime 2.16.3, Sillage 0.26.7, Transhumance 0.10.3, Éphéméride 3.4.0 ; Comptoir, Douze points et Scriptorium inchangés. `applis.yaml` (versions, commits), `Dockerfile` régénéré par `tools/dockerfile.py`. Lanceurs inchangés.
+- Essai ici (`BAC_ESSAI_APPLIS`) : chaque appli démarre et s'ouvre par le relais, maison branchée (soirée clôturée jusque dans la Gazette) ; 15 verts. Éphéméride n'a pas pu démarrer ici faute d'exiftool (présent dans l'image) ; Comptoir et Scriptorium non rejoués (inchangés). **Jamais essayé sur la vraie installation.**
+
 ## 0.4.7 — 28/11/2026 (Gazette 0.31.5 embarquée)
 
 - **Gazette 0.31.5 embarquée** (avec les 0.30.3 à 0.31.4) : sujets interdits — bandeau orange quand carnet ne les donne pas, refus quand Immich ne dit pas qui est sur une photo ; séjour annulé, renvoi Paperless retenu. `applis.yaml` (version, commit `62cdf96`), `Dockerfile` régénéré par `tools/dockerfile.py`. Demande de Julien du 28/11/2026.

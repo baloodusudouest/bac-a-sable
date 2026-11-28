@@ -28,8 +28,8 @@ applis:
   anneau:
     nom: L'Anneau
     depot: anneau
-    version: 0.20.0
-    sha: deda90bf3e9eedd653d67497566ddbc144994a2c
+    version: 0.22.2
+    sha: 5a72dea9449eca378a5d2780c7ddc0cd09853237
     port: 8110
     lanceur: demo
     module: tests.interface.serveur
@@ -42,8 +42,8 @@ applis:
   carnet:
     nom: carnet
     depot: carnet
-    version: 3.5.1
-    sha: 403ee7f1fb31d2476f7491b062123f02db47d124
+    version: 3.6.1
+    sha: c42bdf70eb28024be048d151009f47d552ad087f
     port: 8111
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -54,8 +54,8 @@ applis:
   chambre-noire:
     nom: Chambre noire
     depot: chambre-noire
-    version: 0.9.3
-    sha: 7a12141ed2f7574ae85e67cf4a9c8486e31abe5f
+    version: 0.11.1
+    sha: bc1673f4ecbcf6fdf6cdb9c1a2dbac5e1f625e64
     port: 8112
     lanceur: demo
     module: tools.demo
@@ -95,8 +95,8 @@ applis:
   gazette:
     nom: Gazette
     depot: gazette
-    version: 0.31.5
-    sha: 62cdf965ed368064c33225132c32c25595097209
+    version: 0.31.6
+    sha: 2fbf4376e55661a4ff63ea205d0ce8fb98e50c4e
     port: 8115
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -107,8 +107,8 @@ applis:
   kit-urgence:
     nom: Kit d'urgence
     depot: kit-urgence
-    version: 2.7.3
-    sha: 66967dd3dae1542e8a616ec63302fc13023f5ecd
+    version: 2.7.4
+    sha: 62e18ee4b93d8faf5698ca304f9e8c3230b2c623
     port: 8116
     lanceur: demo
     module: tests.interface.serveur
@@ -122,8 +122,8 @@ applis:
   millesime:
     nom: Millésime
     depot: millesime
-    version: 2.16.2
-    sha: 21795b1e3caa7c98d179954c67ba174b6b357c36
+    version: 2.16.3
+    sha: 600c8c78c864bfdcd303bf2d79927b23c83e2d44
     port: 8117
     lanceur: demo
     module: tests.interface.serveur
@@ -150,8 +150,8 @@ applis:
   sillage:
     nom: Sillage
     depot: sillage
-    version: 0.21.3
-    sha: e78e4459363f8813f53b56d3cf4ee2dbcfab67bb
+    version: 0.26.7
+    sha: 256f7ca42cd94e87eeabd461a722dac98b5493fe
     port: 8119
     lanceur: demo
     module: tests.interface.serveur
@@ -164,8 +164,8 @@ applis:
   transhumance:
     nom: Transhumance
     depot: transhumance
-    version: 0.9.5
-    sha: ebd0275f1218e0db2a8e27905ef17f8e6e124ed5
+    version: 0.10.3
+    sha: 19ec9993e48ea163c09f16049e3ec423b4245a51
     port: 8120
     lanceur: demo
     module: tests.interface.serveur
@@ -178,8 +178,8 @@ applis:
   ephemeride:
     nom: Éphéméride
     depot: verif-dates-photos
-    version: 3.3.2
-    sha: 9af736f875a09c576811c919fff89b486bd52eaa
+    version: 3.4.0
+    sha: 8ca410f9a4a20a513a080f036a441b33f1f2383a
     port: 8121
     lanceur: demo
     module: tests/interface/serveur.py

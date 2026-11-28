@@ -3,6 +3,8 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (28/11/2026) — 0.4.8 : applis embarquées aux versions du 28/11/2026 (`applis.yaml`, `Dockerfile` régénéré) ; 15 verts ici avec `BAC_ESSAI_APPLIS` (Éphéméride : exiftool absent ici). Jamais essayé sur la vraie installation.
+
 ## État (28/11/2026) — 0.4.7 : Gazette 0.31.5 embarquée (`applis.yaml` commit 62cdf96, `Dockerfile` régénéré) ; maison branchée rejouée ici avec Gazette 0.31.5, carnet 3.5.1, Douze points 1.14.2 (`BAC_ESSAI_APPLIS`), 10 verts. Jamais essayé sur la vraie installation.
 
 ## État (26/11/2026) — 0.4.6 : L'Anneau 0.20.0 embarqué (`applis.yaml` commit deda90b, `Dockerfile` régénéré) ; essai de démarrage par le relais vert ici (anneau seul, `BAC_ESSAI_APPLIS`). Jamais essayé sur la vraie installation.

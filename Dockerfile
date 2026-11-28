@@ -25,30 +25,30 @@ RUN pip install --no-cache-dir --target /commun pytest==8.4.2
 FROM python:3.12-slim-bookworm AS pandoc
 ADD https://github.com/jgm/pandoc/releases/download/3.1.3/pandoc-3.1.3-1-amd64.deb /pandoc.deb
 
-# ---------- L'Anneau 0.20.0 (anneau @ deda90b) ----------
+# ---------- L'Anneau 0.22.2 (anneau @ 5a72dea) ----------
 FROM python:3.12-slim-bookworm AS py-anneau
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/anneau.git#deda90bf3e9eedd653d67497566ddbc144994a2c /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/anneau.git#5a72dea9449eca378a5d2780c7ddc0cd09853237 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-anneau
 COPY --from=py-anneau /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- carnet 3.5.1 (carnet @ 403ee7f) ----------
+# ---------- carnet 3.6.1 (carnet @ c42bdf7) ----------
 FROM python:3.12-slim-bookworm AS py-carnet
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#403ee7f1fb31d2476f7491b062123f02db47d124 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#c42bdf70eb28024be048d151009f47d552ad087f /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-carnet
 COPY --from=py-carnet /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Chambre noire 0.9.3 (chambre-noire @ 7a12141) ----------
+# ---------- Chambre noire 0.11.1 (chambre-noire @ bc1673f) ----------
 FROM python:3.12-slim-bookworm AS py-chambre-noire
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/chambre-noire.git#7a12141ed2f7574ae85e67cf4a9c8486e31abe5f /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/chambre-noire.git#bc1673f4ecbcf6fdf6cdb9c1a2dbac5e1f625e64 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-chambre-noire
 COPY --from=py-chambre-noire /src /build
@@ -75,30 +75,30 @@ COPY --from=py-douze-points /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Gazette 0.31.5 (gazette @ 62cdf96) ----------
+# ---------- Gazette 0.31.6 (gazette @ 2fbf437) ----------
 FROM python:3.12-slim-bookworm AS py-gazette
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#62cdf965ed368064c33225132c32c25595097209 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#2fbf4376e55661a4ff63ea205d0ce8fb98e50c4e /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-gazette
 COPY --from=py-gazette /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Kit d'urgence 2.7.3 (kit-urgence @ 66967dd) ----------
+# ---------- Kit d'urgence 2.7.4 (kit-urgence @ 62e18ee) ----------
 FROM python:3.12-slim-bookworm AS py-kit-urgence
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/kit-urgence.git#66967dd3dae1542e8a616ec63302fc13023f5ecd /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/kit-urgence.git#62e18ee4b93d8faf5698ca304f9e8c3230b2c623 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-kit-urgence
 COPY --from=py-kit-urgence /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Millésime 2.16.2 (millesime @ 21795b1) ----------
+# ---------- Millésime 2.16.3 (millesime @ 600c8c7) ----------
 FROM python:3.12-slim-bookworm AS py-millesime
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/millesime.git#21795b1e3caa7c98d179954c67ba174b6b357c36 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/millesime.git#600c8c78c864bfdcd303bf2d79927b23c83e2d44 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-millesime
 COPY --from=py-millesime /src /build
@@ -115,30 +115,30 @@ COPY --from=py-scriptorium /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Sillage 0.21.3 (sillage @ e78e445) ----------
+# ---------- Sillage 0.26.7 (sillage @ 256f7ca) ----------
 FROM python:3.12-slim-bookworm AS py-sillage
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/sillage.git#e78e4459363f8813f53b56d3cf4ee2dbcfab67bb /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/sillage.git#256f7ca42cd94e87eeabd461a722dac98b5493fe /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-sillage
 COPY --from=py-sillage /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Transhumance 0.9.5 (transhumance @ ebd0275) ----------
+# ---------- Transhumance 0.10.3 (transhumance @ 19ec999) ----------
 FROM python:3.12-slim-bookworm AS py-transhumance
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/transhumance.git#ebd0275f1218e0db2a8e27905ef17f8e6e124ed5 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/transhumance.git#19ec9993e48ea163c09f16049e3ec423b4245a51 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-transhumance
 COPY --from=py-transhumance /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Éphéméride 3.3.2 (verif-dates-photos @ 9af736f) ----------
+# ---------- Éphéméride 3.4.0 (verif-dates-photos @ 8ca410f) ----------
 FROM python:3.12-slim-bookworm AS py-ephemeride
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/verif-dates-photos.git#9af736f875a09c576811c919fff89b486bd52eaa /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/verif-dates-photos.git#8ca410f9a4a20a513a080f036a441b33f1f2383a /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-ephemeride
 COPY --from=py-ephemeride /src /build
