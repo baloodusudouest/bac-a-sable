@@ -300,7 +300,7 @@ def test_catalogue_gazette_branchee():
 
 
 def test_ports_des_applis_derriere_le_relais_et_sa_connexion(client):
-    """Les ports 8110 à 8121 (carnet simulé y garde des copies de vraies fiches) passent tous par le relais : sans
+    """Les ports 8110 à 8122 (carnet simulé y garde des copies de vraies fiches) passent tous par le relais : sans
     connexion au Bac à sable, rien (seule la porte des invités de Douze points reste ouverte aux vrais téléphones)."""
     async def sans_connexion(relais, chemin):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=relais),

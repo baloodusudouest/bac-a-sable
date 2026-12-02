@@ -67,6 +67,7 @@ class Appli:
     env: dict = field(default_factory=dict)
     personnes: bool = False
     memoire: int = 400
+    source: str = "git"        # 0.5.0 : « git » (dépôt public, au commit `sha`) ou « ghcr » (dépôt privé : image ghcr)
 
     @property
     def port_local(self) -> int:
@@ -87,7 +88,7 @@ def catalogue(chemin: Path) -> dict[str, Appli]:
                            site=a["site"], static=a["static"], module=a.get("module", ""),
                            args=list(a.get("args") or []), env=dict(a.get("env") or {}),
                            personnes=str(a.get("personnes", "non")).lower() in ("oui", "true", "1"),
-                           memoire=int(a.get("memoire", 400)))
+                           memoire=int(a.get("memoire", 400)), source=str(a.get("source", "git")))
     return res
 
 
@@ -175,14 +176,17 @@ class Gestionnaire:
 
     def commande(self, a: Appli) -> list[str]:
         dossier = str(self.dossier(a.id) / "donnees")
-        valeurs = {"dossier": dossier, "port": str(a.port_local)}
+        # 0.5.0 : {lanceurs} = dossier des lanceurs écrits ici (Bastide : lanceur écrit ici, mais données de son propre
+        # jeu d'essai, donc « encore en démo » : `lanceur: demo`, `module: "{lanceurs}/bastide.py"`)
+        valeurs = {"dossier": dossier, "port": str(a.port_local), "lanceurs": str(self.cfg.lanceurs)}
         if a.lanceur == "bac":
             script = self.cfg.lanceurs / f"{a.id.replace('-', '_')}.py"
             return [self.cfg.python, str(script), dossier, str(a.port_local)]
         args = [str(x).format(**valeurs) for x in a.args]
-        if a.module.endswith(".py"):
-            return [self.cfg.python, a.module, *args]
-        return [self.cfg.python, "-m", a.module, *args]
+        module = a.module.format(**valeurs)
+        if module.endswith(".py"):
+            return [self.cfg.python, module, *args]
+        return [self.cfg.python, "-m", module, *args]
 
     def ports_permis(self, ident: str) -> list[int]:
         a = self.applis[ident]

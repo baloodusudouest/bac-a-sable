@@ -3,6 +3,11 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (02/12/2026) — 0.5.0 : Bastide 1.0.0 embarquée (`applis.yaml` : commit 6b4ba23, `source: ghcr`, port **8122**, `lanceurs/bastide.py`, `Dockerfile` régénéré). 57 verts ici, 59 avec Bastide (`BAC_ESSAI_APPLIS`, appli seule). Jamais essayé : construction de l'image, vraie installation.
+- **Dépôt privé** : l'image est copiée depuis `ghcr.io/baloodusudouest/bastide:1.0.0` (pas de git sans jeton). Avant la CI : publier cette image et autoriser `bac-a-sable` à la lire.
+- **Plage 8110-8122** (elle était pleine) : mettre à jour la stack du coffre (`homelab.yml`, `Ports.md`, note Bac à sable, tuile) et le pare-feu éventuel.
+- Bastide reste « encore en démo » : aucun lien (Paperless, carnet, Gmail, Dîme absents). Un faux carnet ou un faux Dîme pour Bastide : pas fait (il faudrait de nouveaux flux dans `docs/flux-maison.json`).
+
 ## État (28/11/2026) — 0.4.8 : applis embarquées aux versions du 28/11/2026 (`applis.yaml`, `Dockerfile` régénéré) ; 15 verts ici avec `BAC_ESSAI_APPLIS` (Éphéméride : exiftool absent ici). Jamais essayé sur la vraie installation.
 
 ## État (28/11/2026) — 0.4.7 : Gazette 0.31.5 embarquée (`applis.yaml` commit 62cdf96, `Dockerfile` régénéré) ; maison branchée rejouée ici avec Gazette 0.31.5, carnet 3.5.1, Douze points 1.14.2 (`BAC_ESSAI_APPLIS`), 10 verts. Jamais essayé sur la vraie installation.
@@ -56,7 +61,7 @@ que le code.
 - **0.1.1** (19/11/2026) : journal du conteneur lisible (relais sans `log_config`, ligne « prêt » avec l'autotest).
   Premier démarrage sur le NAS vu dans les journaux de Julien : conteneur lancé (UID 1026), avertissements
   « Invalid HTTP request received » = accès en https à un port http.
-- **0.1.0** : première version (voir `CHANGELOG.md`, `docs/dossier.md`). Port 8104 (écran), 8110-8121 (applis).
+- **0.1.0** : première version (voir `CHANGELOG.md`, `docs/dossier.md`). Port 8104 (écran), 8110-8121 (applis ; 8110-8122 depuis la 0.5.0).
 - Testé ici : API, garde, personnes (20 essais sans réseau) ; bout en bout avec de vrais processus pour carnet,
   Douze points, Sillage, Comptoir (soirée complète : 4 téléphones notent et envoient ; carnet reçoit les personnes
   du scénario ; relais : cookies protégés, reconnexion après « Se déconnecter »). Écrans vérifiés sur PC et

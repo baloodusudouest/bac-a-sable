@@ -145,6 +145,9 @@ COPY --from=py-ephemeride /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
+# ---------- Bastide 1.0.0 (bastide @ fd02ea5, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.0.0) ----------
+FROM ghcr.io/baloodusudouest/bastide:1.0.0 AS img-bastide
+
 # ---------- Image d'exécution ----------
 FROM python:3.12-slim-bookworm
 LABEL org.opencontainers.image.title="bac-a-sable" \
@@ -198,6 +201,8 @@ COPY --from=ui-transhumance /out /applis/transhumance/src/app/static
 COPY --from=py-ephemeride /src /applis/ephemeride/src
 COPY --from=py-ephemeride /site /applis/ephemeride/site
 COPY --from=ui-ephemeride /out /applis/ephemeride/src/app/static
+COPY --from=img-bastide /app /applis/bastide/src
+COPY --from=img-bastide /usr/local/lib/python3.12/site-packages /applis/bastide/site
 # Chromium de Gazette, installé par sa propre version de Playwright
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN if [ -d /applis/gazette/site/playwright ]; then \
@@ -221,7 +226,7 @@ ENV TZ=Europe/Paris \
     BAC_PORT=8104 \
     PYTHONUNBUFFERED=1
 
-EXPOSE 8104 8110-8121
+EXPOSE 8104 8110-8122
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 \
   CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8104/health')" || exit 1
 ENTRYPOINT ["/entrypoint.sh"]

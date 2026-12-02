@@ -36,11 +36,11 @@ def test_autotest_rouge_bloque_les_applis(client, monkeypatch):
     assert r.status_code == 409 and "fuite" in r.json()["detail"]
 
 
-def test_douze_applis_au_catalogue(client):
+def test_treize_applis_au_catalogue(client):
     applis = client.get("/api/applis").json()["applis"]
-    assert len(applis) == 12
+    assert len(applis) == 13
     ports = sorted(a["port"] for a in applis)
-    assert ports == list(range(8110, 8122))
+    assert ports == list(range(8110, 8123))        # 0.5.0 : Bastide prend le 8122 (la plage 8110-8121 était pleine)
     assert all(a["adresse"].endswith(f":{a['port']}") for a in applis)
 
 

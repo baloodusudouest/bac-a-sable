@@ -3,7 +3,9 @@
 Usage : python tools/dockerfile.py            (écrit ./Dockerfile)
         python tools/dockerfile.py --verifier (échoue si le Dockerfile n'est pas à jour : la CI s'en sert)
 
-Chaque appli embarquée est construite depuis son dépôt public, au commit noté (`sha`) :
+Chaque appli embarquée est construite depuis son dépôt public, au commit noté (`sha`) — sauf une appli au dépôt privé
+(`source: ghcr` dans applis.yaml, 0.5.0 : Bastide), copiée depuis son image ghcr, à l'étiquette `version`, car un
+`ADD` de dépôt git sans jeton ne peut pas lire un dépôt privé :
 - étape py-<appli> : code source (avec tests/ et tools/, d'où viennent les lanceurs de démonstration) et
   dépendances Python installées à part dans /site (une appli = un jeu de versions, aucun conflit) ;
 - étape ui-<appli> : son interface Svelte bâtie ;
@@ -106,6 +108,16 @@ HEALTHCHECK --interval=60s --timeout=5s --retries=3 \\
 ENTRYPOINT ["/entrypoint.sh"]
 """
 
+# 0.5.0 : appli au dépôt privé. L'image publiée par la CI de l'appli (étiquette = sa version) contient déjà le code
+# (/app, dont l'interface bâtie dans app/static), ses migrations et son site-packages ; rien ne passe par git.
+APPLI_GHCR = """
+# ---------- {nom} {version} ({depot} @ {court}, dépôt privé : image ghcr.io/baloodusudouest/{depot}:{version}) ----------
+FROM ghcr.io/baloodusudouest/{depot}:{version} AS img-{id}
+"""
+
+COPIE_GHCR = """COPY --from=img-{id} /app /applis/{id}/src
+COPY --from=img-{id} /usr/local/lib/python3.12/site-packages /applis/{id}/site"""
+
 COPIE = """COPY --from=py-{id} /src /applis/{id}/src
 COPY --from=py-{id} /site /applis/{id}/site
 COPY --from=ui-{id} /out /applis/{id}/src/app/static"""
@@ -116,9 +128,10 @@ def fabriquer() -> str:
     morceaux = [ENTETE]
     copies = []
     for ident, a in applis.items():
-        morceaux.append(APPLI.format(id=ident, nom=a["nom"], version=a["version"], depot=a["depot"], sha=a["sha"],
-                                     court=a["sha"][:7]))
-        copies.append(COPIE.format(id=ident))
+        modele, copie = (APPLI_GHCR, COPIE_GHCR) if a.get("source") == "ghcr" else (APPLI, COPIE)
+        morceaux.append(modele.format(id=ident, nom=a["nom"], version=a["version"], depot=a["depot"], sha=a["sha"],
+                                      court=a["sha"][:7]))
+        copies.append(copie.format(id=ident))
     ports = sorted(int(a["port"]) for a in applis.values())
     morceaux.append(FINALE.format(copies="\n".join(copies), ports=f"{ports[0]}-{ports[-1]}"))
     return "".join(morceaux)

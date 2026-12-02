@@ -6,12 +6,14 @@
 #
 # Champs :
 #   nom         nom affiché
-#   depot       dépôt public baloodusudouest/<depot>
+#   depot       dépôt baloodusudouest/<depot> (public ; privé si `source: ghcr`)
 #   version     version embarquée (étiquette de l'image)
 #   sha         commit du dépôt pour cette version
+#   source      « git » (défaut : le Dockerfile prend le dépôt public au commit `sha`) ou « ghcr » (0.5.0, dépôt PRIVÉ :
+#               le Dockerfile copie l'image ghcr.io/baloodusudouest/<depot>:<version> ; `sha` n'est alors qu'un repère)
 #   port        port publié par le Bac à sable (le relais) ; l'appli elle-même écoute sur port + 1000, en local
 #   lanceur     « demo » (lanceur de démonstration du dépôt) ou « bac » (lanceur écrit ici, dans lanceurs/)
-#   module      module ou script lancé (pour « demo »)
+#   module      module ou script lancé (pour « demo ») ; {lanceurs} = dossier des lanceurs écrits ici (0.5.0)
 #   args        arguments, avec {dossier} et {port} ; pour « bac » : ignoré
 #   env         variables propres à ce lancement (jamais une vraie adresse ni une vraie clé)
 #   mot_de_passe  mot de passe de la démonstration : le relais se connecte seul avec lui
@@ -189,6 +191,28 @@ applis:
     static: /srv/app/static
     personnes: non
     memoire: 400
+  # 0.5.0 : dépôt PRIVÉ -> copié depuis son image ghcr (voir `source` plus haut). Lanceur écrit ici (lanceurs/bastide.py,
+  # appelé par `{lanceurs}`) : le dépôt n'a pas de serveur de démonstration ; l'appli reste « encore en démo » (données de
+  # son propre jeu d'essai, liens coupés). Le jeu d'essai de l'appli est chargé au démarrage ; Paperless, carnet,
+  # Gmail et Dîme restent absents (aucune adresse, aucun jeton). Les deux variables ci-dessous sont celles de la vraie
+  # appli : garde du volume coupée (le dossier du Bac à sable n'est pas un volume chiffré) et marque posée au premier
+  # démarrage. Le 9e port de la plage 8110-8121 n'existait pas : 8122 (la plage devient 8110-8122).
+  bastide:
+    nom: Bastide
+    depot: bastide
+    version: 1.0.0
+    sha: fd02ea582664ce7b1572d277deb2df15a13d8f6e
+    source: ghcr
+    port: 8122
+    lanceur: demo
+    module: "{lanceurs}/bastide.py"
+    args: ["{dossier}", "{port}"]
+    env: {BASTIDE_MONTAGE_ATTENDU: "non", BASTIDE_PREMIERE_INSTALLATION: "oui"}
+    mot_de_passe: essai-bac-a-sable
+    site: /usr/local/lib/python3.12/site-packages
+    static: /app/app/static
+    personnes: non
+    memoire: 300
 
 # 0.4.0 — liens entre applis simulées, recopiés des flux du coffre (docs/flux-maison.json en est la copie figée ; un
 # test vérifie que les deux disent la même chose). Une ligne par flux :

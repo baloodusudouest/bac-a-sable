@@ -116,7 +116,7 @@ def test_carnet_avec_les_personnes_du_scenario(client):
 
 
 TOUTES = ["anneau", "carnet", "chambre-noire", "comptoir", "douze-points", "gazette", "kit-urgence", "millesime",
-          "scriptorium", "sillage", "transhumance", "ephemeride"]
+          "scriptorium", "sillage", "transhumance", "ephemeride", "bastide"]
 
 
 @pytest.mark.parametrize("ident", TOUTES)
@@ -137,3 +137,25 @@ def test_chaque_appli_demarre_et_s_ouvre_par_le_relais(client, ident):
     client.post(f"/api/applis/{ident}/arreter")
     # une sortie refusée n'est pas une fuite (la garde a tenu), mais on la veut visible dans le rapport
     print(ident, "sorties refusées :", [x.get("vers") for x in fuites])
+
+
+@pytest.mark.skipif(not installee("bastide"), reason="Bastide absente")
+def test_bastide_jeu_d_essai_et_services_absents(client):
+    """0.5.0 : Bastide démarre avec son jeu d'essai (2 biens inventés), sans Paperless, carnet, Gmail ni Dîme, et sans
+    qu'aucune sortie ne parte."""
+    r = client.post("/api/applis/bastide/demarrer")
+    assert r.status_code == 200, r.text
+    cookies = cookies_du_bac(client)
+    biens = asyncio.run(par_le_relais("bastide", "GET", "/api/biens", cookies=cookies))
+    assert biens.status_code == 200, biens.text
+    corps = biens.json()
+    liste = corps if isinstance(corps, list) else corps.get("biens", corps)
+    assert len(liste) == 2
+    info = asyncio.run(par_le_relais("bastide", "GET", "/api/reglages/info", cookies=cookies)).json()
+    assert info["services"] == {"paperless": False, "carnet": False, "gmail": False, "dime": False}
+    assert info["donnees_montees"] is True                      # la marque du volume est posée (première installation)
+    sante = asyncio.run(par_le_relais("bastide", "GET", "/health", cookies=cookies)).json()
+    assert sante["ok"] is True
+    journal = client.get("/api/journal", params={"appli": "bastide"}).json()["lignes"]
+    assert [x for x in journal if x["sorte"] == "sortie_refusee"] == []
+    client.post("/api/applis/bastide/arreter")

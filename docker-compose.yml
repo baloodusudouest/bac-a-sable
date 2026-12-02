@@ -11,13 +11,13 @@ services:
     container_name: bac-a-sable
     restart: unless-stopped
     labels:
-      # mis à jour par Watchtower la nuit : il n'écrit nulle part, et la CI essaie les 12 applis avant de publier
+      # mis à jour par Watchtower la nuit : il n'écrit nulle part, et la CI essaie les 13 applis avant de publier
       - com.centurylinklabs.watchtower.enable=true
     networks:
       - bac-a-sable
     ports:
       - "8104:8104"           # écran du Bac à sable
-      - "8110-8121:8110-8121" # une appli simulée par port (relais)
+      - "8110-8122:8110-8122" # une appli simulée par port (relais)
     environment:
       - TZ=Europe/Paris
       - MAISON_PASSWORD=${MAISON_PASSWORD}       # mot de passe commun (connexion au Bac à sable)
