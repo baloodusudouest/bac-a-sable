@@ -197,11 +197,14 @@ applis:
   # Gmail et Dîme restent absents (aucune adresse, aucun jeton). Les deux variables ci-dessous sont celles de la vraie
   # appli : garde du volume coupée (le dossier du Bac à sable n'est pas un volume chiffré) et marque posée au premier
   # démarrage. Le 9e port de la plage 8110-8121 n'existait pas : 8122 (la plage devient 8110-8122).
+  # 0.6.0 (Bastide 1.3.0, lecture des documents) : le lanceur lance TROIS faux services en HTTP local dans le processus de
+  # l'appli (lanceurs/bastide_faux.py) : Ollama (qwen2.5:7b), webhook de réveil de Home Assistant, Paperless avec un
+  # document de démonstration inventé. Rien à régler ici : adresses et jeton de démonstration sont posés par le lanceur.
   bastide:
     nom: Bastide
     depot: bastide
-    version: 1.0.0
-    sha: fd02ea582664ce7b1572d277deb2df15a13d8f6e
+    version: 1.3.0
+    sha: a45eff595327cbf73b91db346490a1a933b7011c
     source: ghcr
     port: 8122
     lanceur: demo

@@ -141,8 +141,8 @@ def test_chaque_appli_demarre_et_s_ouvre_par_le_relais(client, ident):
 
 @pytest.mark.skipif(not installee("bastide"), reason="Bastide absente")
 def test_bastide_jeu_d_essai_et_services_absents(client):
-    """0.5.0 : Bastide démarre avec son jeu d'essai (2 biens inventés), sans Paperless, carnet, Gmail ni Dîme, et sans
-    qu'aucune sortie ne parte."""
+    """0.5.0 : Bastide démarre avec son jeu d'essai (2 biens inventés), sans carnet, Gmail ni Dîme, et sans qu'aucune
+    sortie ne parte. 0.6.0 : Paperless est relié, mais au faux Paperless d'ici (un document inventé)."""
     r = client.post("/api/applis/bastide/demarrer")
     assert r.status_code == 200, r.text
     cookies = cookies_du_bac(client)
@@ -152,10 +152,48 @@ def test_bastide_jeu_d_essai_et_services_absents(client):
     liste = corps if isinstance(corps, list) else corps.get("biens", corps)
     assert len(liste) == 2
     info = asyncio.run(par_le_relais("bastide", "GET", "/api/reglages/info", cookies=cookies)).json()
-    assert info["services"] == {"paperless": False, "carnet": False, "gmail": False, "dime": False}
+    assert info["services"] == {"paperless": True, "carnet": False, "gmail": False, "dime": False}
     assert info["donnees_montees"] is True                      # la marque du volume est posée (première installation)
     sante = asyncio.run(par_le_relais("bastide", "GET", "/health", cookies=cookies)).json()
     assert sante["ok"] is True
+    journal = client.get("/api/journal", params={"appli": "bastide"}).json()["lignes"]
+    assert [x for x in journal if x["sorte"] == "sortie_refusee"] == []
+    client.post("/api/applis/bastide/arreter")
+
+
+@pytest.mark.skipif(not installee("bastide"), reason="Bastide absente")
+def test_bastide_lecture_de_demonstration_avec_le_faux_ollama(client):
+    """0.6.0 (Bastide 1.3.0) : « Lire » la pièce de démonstration aboutit (statut ok) : le texte vient du faux Paperless, le
+    taux est proposé par le faux Ollama (les règles ne le trouvent pas), le réveil passe par le faux webhook ; rien ne sort."""
+    assert client.post("/api/applis/bastide/demarrer").status_code == 200
+    cookies = cookies_du_bac(client)
+
+    def appel(methode, chemin, **kw):
+        return asyncio.run(par_le_relais("bastide", methode, chemin, cookies=cookies, **kw))
+
+    documents = appel("GET", "/api/biens/1/documents")
+    assert documents.status_code == 200, documents.text
+    pieces = [p for r in documents.json().get("rubriques", []) for p in r.get("pieces", [])] \
+        if isinstance(documents.json(), dict) and "rubriques" in documents.json() else None
+    piece = next((p for p in (pieces or []) if "démonstration" in p.get("titre", "")), None)
+    assert piece is not None, documents.text[:400]
+    r = appel("POST", "/api/biens/1/lectures", json={"piece_id": piece["id"], "type": "offre_pret"})
+    assert r.status_code == 202, r.text
+    lecture_id = r.json()["id"]
+    detail = {}
+    for _ in range(100):
+        detail = appel("GET", f"/api/lectures/{lecture_id}").json()
+        if detail["statut"] != "en_cours":
+            break
+        asyncio.run(asyncio.sleep(0.2))
+    assert detail["statut"] == "ok", detail
+    assert detail["moteur"] == "regles+ia" and detail["modele"] == "qwen2.5:7b"
+    assert detail["resultats"]["ia"]["etat"] == "ok"                       # le faux Ollama a répondu
+    lignes = {c["cle"]: c for c in detail["resultats"]["champs"]}
+    assert lignes["capital"]["valeur"] == 15000000 and lignes["duree_mois"]["valeur"] == 240
+    assert lignes["taux"]["valeur"] == "0.0185" and lignes["taux"]["moteur"] == "ia"   # venu de l'IA, après la garde
+    assert lignes["taux"]["pastille"] == "orange"
+    # rien ne sort : seules des adresses 127.0.0.1 ont été jointes
     journal = client.get("/api/journal", params={"appli": "bastide"}).json()["lignes"]
     assert [x for x in journal if x["sorte"] == "sortie_refusee"] == []
     client.post("/api/applis/bastide/arreter")

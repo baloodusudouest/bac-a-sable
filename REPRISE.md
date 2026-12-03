@@ -3,6 +3,13 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (03/12/2026) — 0.6.0 : Bastide 1.3.0 embarquée avec faux Ollama, faux webhook Home Assistant et faux Paperless (`applis.yaml` : commit a45eff5, `source: ghcr`, `lanceurs/bastide.py` + `lanceurs/bastide_faux.py`, `Dockerfile` régénéré). 63 verts ici, 66 avec Bastide 1.3.0 (`BAC_ESSAI_APPLIS`, appli seule) dont une lecture de démonstration de bout en bout. Jamais essayé : construction de l'image, CI, vraie installation.
+- **Avant la CI** : publier l'image `ghcr.io/baloodusudouest/bastide:1.3.0` (CI de Bastide) et autoriser `bac-a-sable` à la lire (comme pour la 1.0.0).
+- **Faux services** : trois serveurs HTTP en 127.0.0.1 lancés dans le processus de Bastide (ports libres ; la garde permet les ports ouverts par le processus lui-même). Adresses et jeton de démonstration posés dans la configuration par le lanceur, pas dans l'environnement : `BAS_PORTS` et les variables `*_URL` du Bac à sable ne changent pas. Le faux Ollama répond d'après le texte reçu (valeurs du document de démonstration, sinon chaînes vides) ; changer le document de `bastide_faux.py` = mettre à jour `VALEURS_DOCUMENT` (un test vérifie que chaque valeur est dans le texte).
+- **Pièce de démonstration** posée par le lanceur avec le jeu d'essai (bien loué) ; « Lire » (offre de prêt) aboutit : taux proposé par l'IA en orange. « Chercher avec une IA » ne fait que des prompts à copier : rien à brancher.
+- Le fil des lectures est relancé par le lanceur (les autres tâches de fond restent coupées). Dîme n'est pas embarquée (dépôt privé) : inchangée.
+- Plage 8110-8122 et stack du coffre : inchangées depuis la 0.5.0. Aucune variable nouvelle dans `homelab yml` pour le Bac à sable.
+
 ## État (02/12/2026) — 0.5.0 : Bastide 1.0.0 embarquée (`applis.yaml` : commit 6b4ba23, `source: ghcr`, port **8122**, `lanceurs/bastide.py`, `Dockerfile` régénéré). 57 verts ici, 59 avec Bastide (`BAC_ESSAI_APPLIS`, appli seule). Jamais essayé : construction de l'image, vraie installation.
 - **Dépôt privé** : l'image est copiée depuis `ghcr.io/baloodusudouest/bastide:1.0.0` (pas de git sans jeton). Avant la CI : publier cette image et autoriser `bac-a-sable` à la lire.
 - **Plage 8110-8122** (elle était pleine) : mettre à jour la stack du coffre (`homelab.yml`, `Ports.md`, note Bac à sable, tuile) et le pare-feu éventuel.
