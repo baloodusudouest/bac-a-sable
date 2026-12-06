@@ -1,10 +1,12 @@
 # Journal des versions
 
-## 0.7.0 — 6 décembre 2026 (toutes les applis à jour ; Douze points 1.20.0 : arrivées simulées, faux Home Assistant, écran télé)
+## 0.7.0 — 6 décembre 2026 (applis à jour sauf Bastide ; Douze points 1.20.0 : arrivées simulées, faux Home Assistant, écran télé)
 - **Applis embarquées à leur dernière version** (`applis.yaml`, `Dockerfile` régénéré par `tools/dockerfile.py`) :
   L'Anneau 0.22.2 → 0.22.5, carnet 3.6.1 → 3.8.2, **Douze points 1.14.2 → 1.20.0**, Gazette 0.31.6 → 0.32.3,
-  Scriptorium 0.8.3 → 0.8.4, Bastide 1.3.0 → 1.11.1 (toujours `source: ghcr` : l'image `bastide:1.11.1` doit être
-  publiée et lisible par `bac-a-sable`). Les autres n'ont pas bougé depuis la 0.4.8.
+  Scriptorium 0.8.3 → 0.8.4. **Bastide reste en 1.3.0** : la construction de l'image a été refusée sur
+  `ghcr.io/baloodusudouest/bastide:1.11.1` (403 Forbidden, 06/12/2026) ; choix de Julien : garder la 1.3.0 et passer à
+  la 1.11.1 dans une prochaine version (bout en bout 1.11.1 vert ici avec le code du dépôt). Les autres n'ont pas bougé
+  depuis la 0.4.8.
 - **Douze points — arrivées simulées** (`app/douze.py`) : chaque téléphone simulé passe par « Qui es-tu ? » (photo de
   l'album, `PUT /invite/…/api/arrivee` sans corps) juste après son prénom : la carte sort du sachet et se colle dans
   l'album Panini de l'écran du QR code pendant la soirée simulée. Douze points plus ancien (404 / 405) : rien.
@@ -15,8 +17,7 @@
 - **Douze points — écran télé et télécommande** (page Soirée, API `/api/douze` : `lien_tele`, `lien_telecommande`,
   `/api/douze/qr-telecommande.svg`) : « Ouvrir l'écran télé (sur le PC) » et le QR code de la soirée dans la régie
   simulée, où le téléphone (connecté au Bac à sable) trouve « Télécommande ».
-- Tests : `test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele` (bout en bout) ; versions de Bastide
-  dans `tests/test_bastide.py`. 78 verts ici avec Douze points, carnet, Gazette, Bastide, L'Anneau et Scriptorium
+- Tests : `test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele` (bout en bout). 78 verts ici avec Douze points, carnet, Gazette, Bastide, L'Anneau et Scriptorium
   (`BAC_ESSAI_APPLIS`) ; le PDF de la Gazette (Chromium) n'a pas tourné ici.
 - **Jamais essayé sur la vraie installation.**
 
