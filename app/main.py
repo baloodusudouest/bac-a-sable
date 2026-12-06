@@ -573,6 +573,9 @@ def douze_etat(request: Request):
     res = regie.resume()
     res["lien_invites"] = f"{adresse}/invite/{res['jeton_invite']}" if res["jeton_invite"] else ""
     res["adresse"] = adresse
+    # 0.7.0 (Douze points 1.20) : l'écran télé à ouvrir sur le PC, et la soirée où le téléphone trouve « Télécommande »
+    res["lien_tele"] = f"{adresse}/#/tele"
+    res["lien_telecommande"] = f"{adresse}/#/soiree/{res['soiree_id']}" if res["soiree_id"] else ""
     res["lancee"] = g().etats["douze-points"].vivant()
     return res
 
@@ -619,6 +622,24 @@ def douze_qr(request: Request):
     if not regie or not regie.soiree.jeton_invite:
         raise HTTPException(404, "Pas de soirée simulée.")
     lien = f"{adresse_appli(request, 'douze-points')}/invite/{regie.soiree.jeton_invite}"
+    tampon = io.BytesIO()
+    segno.make(lien, error="m").save(tampon, kind="svg", scale=8, border=2, dark="#151311", light="#f2ece2",
+                                     xmldecl=False)
+    from fastapi.responses import Response
+    return Response(tampon.getvalue(), media_type="image/svg+xml")
+
+
+@app.get("/api/douze/qr-telecommande.svg")
+def douze_qr_telecommande(request: Request):
+    """0.7.0 : le QR code de la soirée simulée dans la régie de Douze points (bouton « Télécommande »), pour le
+    téléphone de l'hôte. La régie simulée passe par le relais : le téléphone doit être connecté au Bac à sable."""
+    import io
+
+    import segno
+    regie = ETAT.get("regie")
+    if not regie or not regie.soiree.soiree_id:
+        raise HTTPException(404, "Pas de soirée simulée.")
+    lien = f"{adresse_appli(request, 'douze-points')}/#/soiree/{regie.soiree.soiree_id}"
     tampon = io.BytesIO()
     segno.make(lien, error="m").save(tampon, kind="svg", scale=8, border=2, dark="#151311", light="#f2ece2",
                                      xmldecl=False)

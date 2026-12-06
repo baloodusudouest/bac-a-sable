@@ -3,6 +3,8 @@
   // QR code pour rejoindre avec un vrai iPhone sur un prénom resté libre. La soirée se monte depuis Scénarios.
   // 0.4.0 : « Clôturer la soirée » la joue jusqu'au bout (dévoilement, fin, clôture) : carnet simulé la reçoit et la
   // Gazette simulée peut en faire son numéro.
+  // 0.7.0 (Douze points 1.20) : « Écran télé et télécommande » : l'écran télé à ouvrir sur le PC, et le QR code de la
+  // soirée dans la régie simulée, où le téléphone trouve « Télécommande ».
   import { onMount, onDestroy } from 'svelte'
   import { api } from '$lib/api.js'
   import { Button } from '$lib/components/ui/button/index.js'
@@ -13,6 +15,7 @@
   import Smartphone from '@lucide/svelte/icons/smartphone'
   import Flag from '@lucide/svelte/icons/flag'
   import LoaderCircle from '@lucide/svelte/icons/loader-circle'
+  import Tv from '@lucide/svelte/icons/tv'
 
   let s = $state(null)
   let erreur = $state('')
@@ -150,6 +153,20 @@
       {/if}
       <p class="text-xs text-muted-foreground">L'iPhone doit être sur le même réseau que le NAS.</p>
     </section>
+
+    {#if s.lien_tele}
+      <section class="flex flex-col gap-3 rounded-2xl border bg-card p-5" data-ecran-tele>
+        <h2 class="flex items-center gap-2 text-base font-medium"><Tv class="size-4" aria-hidden="true" />Écran télé et télécommande</h2>
+        <a class="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href={s.lien_tele} target="_blank" rel="noopener">
+          Ouvrir l'écran télé (sur le PC)<ExternalLink class="size-3.5" aria-hidden="true" /></a>
+        <p class="text-sm text-muted-foreground">Clique « Allumer l'écran télé », puis recopie l'écran sur la télé si tu veux (Windows + K). Rien ne part vers la vraie Home Assistant : la pause de la garde HDMI 4 et les lumières arrivent au faux Home Assistant (voir le Journal).</p>
+        {#if s.lien_telecommande}
+          <img src={`/api/douze/qr-telecommande.svg?s=${s.soiree_id}`} alt="QR code de la télécommande" class="w-44 self-center rounded-lg" />
+          <p class="text-sm text-muted-foreground">Sur ton téléphone (connecté au Bac à sable) : la soirée s'ouvre dans la régie simulée, touche « Télécommande ».</p>
+          <p class="break-all text-xs text-muted-foreground">{s.lien_telecommande}</p>
+        {/if}
+      </section>
+    {/if}
   </div>
 
   <section class="mt-6">

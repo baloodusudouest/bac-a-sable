@@ -1,5 +1,25 @@
 # Journal des versions
 
+## 0.7.0 — 6 décembre 2026 (toutes les applis à jour ; Douze points 1.20.0 : arrivées simulées, faux Home Assistant, écran télé)
+- **Applis embarquées à leur dernière version** (`applis.yaml`, `Dockerfile` régénéré par `tools/dockerfile.py`) :
+  L'Anneau 0.22.2 → 0.22.5, carnet 3.6.1 → 3.8.2, **Douze points 1.14.2 → 1.20.0**, Gazette 0.31.6 → 0.32.3,
+  Scriptorium 0.8.3 → 0.8.4, Bastide 1.3.0 → 1.11.1 (toujours `source: ghcr` : l'image `bastide:1.11.1` doit être
+  publiée et lisible par `bac-a-sable`). Les autres n'ont pas bougé depuis la 0.4.8.
+- **Douze points — arrivées simulées** (`app/douze.py`) : chaque téléphone simulé passe par « Qui es-tu ? » (photo de
+  l'album, `PUT /invite/…/api/arrivee` sans corps) juste après son prénom : la carte sort du sachet et se colle dans
+  l'album Panini de l'écran du QR code pendant la soirée simulée. Douze points plus ancien (404 / 405) : rien.
+- **Douze points — faux Home Assistant** (`lanceurs/douze_points.py`) : `DOUZE_POINTS_HA_WEBHOOK` simulée (lue au premier
+  démarrage), `lumieres.poster_httpx` et `main.LUMIERES` remplacés : les scènes des lumières du dévoilement et
+  « soirée démarrée » (pause de la garde HDMI 4) sont notées au journal (« Douze points aurait écrit chez
+  home-assistant.bac-a-sable : … ») ; aucune connexion n'est ouverte (et la garde coupe toujours le réseau).
+- **Douze points — écran télé et télécommande** (page Soirée, API `/api/douze` : `lien_tele`, `lien_telecommande`,
+  `/api/douze/qr-telecommande.svg`) : « Ouvrir l'écran télé (sur le PC) » et le QR code de la soirée dans la régie
+  simulée, où le téléphone (connecté au Bac à sable) trouve « Télécommande ».
+- Tests : `test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele` (bout en bout) ; versions de Bastide
+  dans `tests/test_bastide.py`. 78 verts ici avec Douze points, carnet, Gazette, Bastide, L'Anneau et Scriptorium
+  (`BAC_ESSAI_APPLIS`) ; le PDF de la Gazette (Chromium) n'a pas tourné ici.
+- **Jamais essayé sur la vraie installation.**
+
 ## 0.6.0 — 3 décembre 2026 (Bastide 1.3.0 embarquée, faux Ollama, faux webhook Home Assistant, faux Paperless)
 - **Bastide 1.0.0 → 1.3.0** (lecture des documents Paperless, aides « ? », « Chercher avec une IA », migrations jusqu'à la 0006) : `applis.yaml` (version 1.3.0, commit `a45eff5`, toujours `source: ghcr`, port 8122), `Dockerfile` régénéré par `tools/dockerfile.py` (`FROM ghcr.io/baloodusudouest/bastide:1.3.0`). Les dépendances (extract-msg, reportlab, pdfplumber, openpyxl, nh3…) viennent du site-packages de l'image, rien à épingler ici. **À faire avant la CI : publier l'image `bastide:1.3.0`** (CI de Bastide) et laisser `bac-a-sable` la lire.
 - **Trois faux services** pour que la lecture marche en simulation sans qu'aucune sortie ne parte, écrits dans `lanceurs/bastide_faux.py` (bibliothèque standard, HTTP en 127.0.0.1, ports libres choisis par le système, lancés DANS le processus de Bastide par `lanceurs/bastide.py` : la garde laisse joindre un port que le processus a ouvert lui-même, rien d'autre) :

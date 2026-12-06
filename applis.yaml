@@ -30,8 +30,8 @@ applis:
   anneau:
     nom: L'Anneau
     depot: anneau
-    version: 0.22.2
-    sha: 5a72dea9449eca378a5d2780c7ddc0cd09853237
+    version: 0.22.5
+    sha: e726b411a1368598ad5af315b468307a996f32db
     port: 8110
     lanceur: demo
     module: tests.interface.serveur
@@ -44,8 +44,8 @@ applis:
   carnet:
     nom: carnet
     depot: carnet
-    version: 3.6.1
-    sha: c42bdf70eb28024be048d151009f47d552ad087f
+    version: 3.8.2
+    sha: 6d92f659992c42887a676bcc4ef9bdc0b0098981
     port: 8111
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -85,8 +85,8 @@ applis:
   douze-points:
     nom: Douze points
     depot: douze-points
-    version: 1.14.2
-    sha: 777d906ed2ab88dee0ba18cd746b9051cf209244
+    version: 1.20.0
+    sha: 804473df8482138f11cbeaa7bf5edff92387d5ca
     port: 8114
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -97,8 +97,8 @@ applis:
   gazette:
     nom: Gazette
     depot: gazette
-    version: 0.31.6
-    sha: 2fbf4376e55661a4ff63ea205d0ce8fb98e50c4e
+    version: 0.32.3
+    sha: bdd4556d8bf99d37545e8d3a1d0801d6a8258a45
     port: 8115
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -138,8 +138,8 @@ applis:
   scriptorium:
     nom: Scriptorium
     depot: scriptorium
-    version: 0.8.3
-    sha: 055e3ba1c866586524e64a5ef055257b9dec59f5
+    version: 0.8.4
+    sha: 7e0db38d8bd9d8b23bb59ef0130f9cc881501f0a
     port: 8118
     lanceur: demo
     module: tools.demo
@@ -203,8 +203,8 @@ applis:
   bastide:
     nom: Bastide
     depot: bastide
-    version: 1.3.0
-    sha: a45eff595327cbf73b91db346490a1a933b7011c
+    version: 1.11.1
+    sha: 2e51b3bc28ea6ec2b0b2ed2813b1d66ecb8dbe2a
     source: ghcr
     port: 8122
     lanceur: demo

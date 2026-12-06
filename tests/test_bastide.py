@@ -23,9 +23,9 @@ sys.path.insert(0, str(RACINE / "lanceurs"))
 
 def test_catalogue_bastide():
     a = catalogue(CATALOGUE)["bastide"]
-    assert (a.version, a.port, a.lanceur, a.source) == ("1.3.0", 8122, "demo", "ghcr")
+    assert (a.version, a.port, a.lanceur, a.source) == ("1.11.1", 8122, "demo", "ghcr")
     assert not a.branchee                                  # son jeu d'essai est celui de son dépôt : « encore en démo »
-    assert re.fullmatch(r"[0-9a-f]{40}", a.sha) and a.personnes is False and a.sha.startswith("a45eff5")
+    assert re.fullmatch(r"[0-9a-f]{40}", a.sha) and a.personnes is False and a.sha.startswith("2e51b3b")
     assert a.env == {"BASTIDE_MONTAGE_ATTENDU": "non", "BASTIDE_PREMIERE_INSTALLATION": "oui"}
     assert a.module == "{lanceurs}/bastide.py" and (RACINE / "lanceurs" / "bastide.py").is_file()
 
@@ -67,7 +67,7 @@ def test_dockerfile_bastide_depuis_ghcr_sans_git():
     import dockerfile
     texte = dockerfile.fabriquer()
     assert (RACINE / "Dockerfile").read_text(encoding="utf-8") == texte
-    assert "FROM ghcr.io/baloodusudouest/bastide:1.3.0 AS img-bastide" in texte
+    assert "FROM ghcr.io/baloodusudouest/bastide:1.11.1 AS img-bastide" in texte
     assert "COPY --from=img-bastide /app /applis/bastide/src" in texte
     assert "COPY --from=img-bastide /usr/local/lib/python3.12/site-packages /applis/bastide/site" in texte
     assert "baloodusudouest/bastide.git" not in texte                      # dépôt privé : jamais lu par git sans jeton

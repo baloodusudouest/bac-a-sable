@@ -81,6 +81,7 @@ class Telephone:
     notees: int = 0
     etat: str = "en attente"
     erreur: str = ""
+    arrive: bool = False         # 0.7.0 : « Qui es-tu ? » passé (photo de l'album)
 
 
 @dataclass
@@ -232,6 +233,16 @@ class Regie:
                     r.raise_for_status()
                     t.jeton = r.json()["jeton_telephone"]
                 entetes = {"X-Telephone": t.jeton}
+                if not t.arrive:
+                    # 0.7.0 (Douze points 1.19 et plus) : « Qui es-tu ? », la photo de l'album (corps vide) : la
+                    # carte sort du sachet et se colle dans l'album Panini de l'écran du QR code. Plus ancien : rien.
+                    t.etat = "choisit sa photo"
+                    r = await c.put(f"{base}/arrivee", headers=entetes, content=b"")
+                    if r.status_code not in (404, 405):
+                        r.raise_for_status()
+                    t.arrive = True
+                    if tempo:
+                        await asyncio.sleep(max(0.5, rng.gauss(tempo, tempo / 3)))
                 etat = (await c.get(f"{base}/etat", headers=entetes)).json()
                 pas = float(etat.get("pas_note") or 1)
                 ordre = list(etat.get("chansons") or [])

@@ -10,6 +10,10 @@ Usage : python lanceurs/douze_points.py <dossier> <port>   (lancé dans le code 
 - 0.1.3 : un faux Immich (celui des tests de Douze points), pour que l'icône 📷 et « Immortaliser » paraissent ;
   les photos y arrivent et le journal note « Douze points aurait écrit chez immich.bac-a-sable » (le faux Immich
   commun aux applis simulées viendra en 0.4.1) ;
+- 0.7.0 : un faux Home Assistant (Douze points 1.15 et plus) : les scènes des lumières du dévoilement et « soirée
+  démarrée » (1.20, pause de la garde HDMI 4) lui arrivent, et chacune est notée au journal du Bac à sable
+  (« Douze points aurait écrit chez home-assistant.bac-a-sable : scène classement · SE ») ; rien ne part vers la
+  vraie Home Assistant (aucune connexion : la fonction d'envoi est remplacée, et la garde coupe le réseau) ;
 - la soirée elle-même est montée ensuite par le Bac à sable, par l'API de l'appli (app/douze.py).
 """
 from __future__ import annotations
@@ -28,6 +32,7 @@ from app.config import Config  # noqa: E402
 
 
 FAUX_IMMICH_URL = "http://immich.bac-a-sable"
+FAUX_HA_WEBHOOK = "http://home-assistant.bac-a-sable/api/webhook/bac-a-sable"   # 0.7.0 : lu au premier démarrage
 FAUX_IMMICH_CLE = "cle-de-test"          # la clé qu'attend le faux Immich des tests de Douze points
 
 
@@ -56,8 +61,43 @@ def faux_immich():
         return repondre
 
 
+def noter(**champs) -> None:
+    """Une ligne au journal du Bac à sable, par la garde (chargée d'office) ; rien si elle manque."""
+    try:
+        import sitecustomize  # noqa: PLC0415 — la garde du Bac à sable (garde/sitecustomize.py)
+        sitecustomize.noter("ecriture", **champs)
+    except Exception:  # noqa: BLE001 — le journal ne doit jamais casser l'appli
+        pass
+
+
+def faux_home_assistant(url: str, charge: dict) -> int:
+    """0.7.0 : reçoit ce que Douze points enverrait au webhook de Home Assistant, le note et répond 200 (comme le
+    vrai webhook). Jamais de prénom dans une scène (contrat 1) : rien de personnel au journal."""
+    phase = str(charge.get("phase") or "?")
+    if phase == "soiree":
+        quoi = f"soirée démarrée (soirée {charge.get('soiree')}) : garde HDMI 4 en pause jusqu'à 6 h"
+    else:
+        code = (charge.get("leader") or {}).get("code") or ""
+        quoi = f"scène {phase}" + (f" · {code}" if code else "") + f" · v{charge.get('version', '?')}"
+    noter(service="home-assistant.bac-a-sable", action=f"POST webhook : {quoi}", taille=len(str(charge)))
+    return 200
+
+
+def brancher_faux_home_assistant() -> None:
+    """Douze points 1.15 et plus : lumières et « soirée démarrée » vers le faux Home Assistant (versions plus
+    anciennes : rien à brancher)."""
+    try:
+        from app import lumieres  # noqa: PLC0415
+    except ImportError:
+        return
+    lumieres.poster_httpx = faux_home_assistant            # « Vérifier » de la fiche Connexion aussi
+    main.LUMIERES = lumieres.Lumieres(poster=faux_home_assistant)
+
+
 def lancer(dossier: Path, port: int) -> None:
     dossier.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("DOUZE_POINTS_HA_WEBHOOK", FAUX_HA_WEBHOOK)  # repris une fois dans Réglages › Home Assistant
+    brancher_faux_home_assistant()
     main.ETAT["cfg"] = Config(password=os.environ["BAS_MOT_DE_PASSE"], data=dossier,
                               static=Path(main.__file__).parent / "static", attente_connexion=False,
                               limite_invite=100000, carnet_url=lien("DOUZE_POINTS_CARNET_URL"),

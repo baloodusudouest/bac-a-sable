@@ -67,6 +67,50 @@ def test_soiree_douze_points_complete(client):
 
 
 @pytest.mark.skipif(not installee("douze-points"), reason="Douze points absent")
+def test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele(client):
+    """0.7.0 (Douze points 1.20.0) : les téléphones simulés passent par « Qui es-tu ? » (cartes du sachet et album
+    Panini), « soirée démarrée » et les scènes du dévoilement arrivent au faux Home Assistant et se lisent au journal,
+    et la page de la soirée donne l'écran télé et la télécommande. Rien ne sort (aucune sortie refusée vers HA)."""
+    ids = client.post("/api/personnes/inventer", json={"nombre": 4, "graine": 12}).json()["ajoutees"]
+    sid = client.post("/api/scenarios", json={"nom": "Télé", "applis": ["douze-points"], "personnes": ids,
+                                              "reglages": {"douze-points": {"telephones": 3, "chansons": 5}}}).json()["id"]
+    r = client.post(f"/api/scenarios/{sid}/jouer", json={"appli": "douze-points"})
+    assert r.status_code == 200, r.text
+    soiree = r.json()["soiree"]
+    client.post("/api/douze/jouer", json={"avance_rapide": True})
+    for _ in range(150):
+        etat = client.get("/api/douze").json()
+        if not etat["en_cours"]:
+            break
+        asyncio.run(asyncio.sleep(0.1))
+    assert [t["etat"] for t in etat["telephones"]] == ["envoyé"] * 3, etat
+    # « Qui es-tu ? » : la carte de chacun (photo de l'album) est posée
+    detail = asyncio.run(par_le_relais("douze-points", "GET", f"/api/soirees/{soiree['soiree_id']}",
+                                       cookies=cookies_du_bac(client))).json()
+    assert sum(1 for p in detail["participants"] if p.get("arrive")) == 3
+    # l'écran télé et la télécommande
+    assert etat["lien_tele"].endswith("/#/tele")
+    assert etat["lien_telecommande"].endswith(f"/#/soiree/{soiree['soiree_id']}")
+    assert client.get("/api/douze/qr-telecommande.svg").headers["content-type"].startswith("image/svg")
+    tele = asyncio.run(par_le_relais("douze-points", "GET", "/api/tele", cookies=cookies_du_bac(client)))
+    assert tele.status_code == 200 and tele.json()["ecran"] == "veille"
+    # dévoilement et clôture : les scènes partent au faux Home Assistant
+    assert client.post("/api/douze/cloturer").status_code == 200
+    for _ in range(50):
+        lignes = client.get("/api/journal", params={"sorte": "ecriture"}).json()["lignes"]
+        ha = [x["action"] for x in lignes if x.get("service") == "home-assistant.bac-a-sable"]
+        if any("scène" in a for a in ha):
+            break
+        asyncio.run(asyncio.sleep(0.2))
+    print("faux Home Assistant :", ha)
+    assert any("soirée démarrée" in a for a in ha), ha
+    assert any("scène" in a for a in ha), ha
+    refus = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    assert not [x for x in refus if x["appli"] == "douze-points"], refus
+    client.post("/api/applis/douze-points/arreter")
+
+
+@pytest.mark.skipif(not installee("douze-points"), reason="Douze points absent")
 def test_relais_garde_les_cookies(client):
     client.post("/api/applis/douze-points/demarrer")
     # sans connexion au Bac à sable : refus (sauf porte invité)

@@ -25,20 +25,20 @@ RUN pip install --no-cache-dir --target /commun pytest==8.4.2
 FROM python:3.12-slim-bookworm AS pandoc
 ADD https://github.com/jgm/pandoc/releases/download/3.1.3/pandoc-3.1.3-1-amd64.deb /pandoc.deb
 
-# ---------- L'Anneau 0.22.2 (anneau @ 5a72dea) ----------
+# ---------- L'Anneau 0.22.5 (anneau @ e726b41) ----------
 FROM python:3.12-slim-bookworm AS py-anneau
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/anneau.git#5a72dea9449eca378a5d2780c7ddc0cd09853237 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/anneau.git#e726b411a1368598ad5af315b468307a996f32db /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-anneau
 COPY --from=py-anneau /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- carnet 3.6.1 (carnet @ c42bdf7) ----------
+# ---------- carnet 3.8.2 (carnet @ 6d92f65) ----------
 FROM python:3.12-slim-bookworm AS py-carnet
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#c42bdf70eb28024be048d151009f47d552ad087f /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#6d92f659992c42887a676bcc4ef9bdc0b0098981 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-carnet
 COPY --from=py-carnet /src /build
@@ -65,20 +65,20 @@ COPY --from=py-comptoir /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Douze points 1.14.2 (douze-points @ 777d906) ----------
+# ---------- Douze points 1.20.0 (douze-points @ 804473d) ----------
 FROM python:3.12-slim-bookworm AS py-douze-points
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#777d906ed2ab88dee0ba18cd746b9051cf209244 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#804473df8482138f11cbeaa7bf5edff92387d5ca /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-douze-points
 COPY --from=py-douze-points /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Gazette 0.31.6 (gazette @ 2fbf437) ----------
+# ---------- Gazette 0.32.3 (gazette @ bdd4556) ----------
 FROM python:3.12-slim-bookworm AS py-gazette
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#2fbf4376e55661a4ff63ea205d0ce8fb98e50c4e /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#bdd4556d8bf99d37545e8d3a1d0801d6a8258a45 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-gazette
 COPY --from=py-gazette /src /build
@@ -105,10 +105,10 @@ COPY --from=py-millesime /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Scriptorium 0.8.3 (scriptorium @ 055e3ba) ----------
+# ---------- Scriptorium 0.8.4 (scriptorium @ 7e0db38) ----------
 FROM python:3.12-slim-bookworm AS py-scriptorium
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/scriptorium.git#055e3ba1c866586524e64a5ef055257b9dec59f5 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/scriptorium.git#7e0db38d8bd9d8b23bb59ef0130f9cc881501f0a /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-scriptorium
 COPY --from=py-scriptorium /src /build
@@ -145,8 +145,8 @@ COPY --from=py-ephemeride /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Bastide 1.3.0 (bastide @ a45eff5, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.3.0) ----------
-FROM ghcr.io/baloodusudouest/bastide:1.3.0 AS img-bastide
+# ---------- Bastide 1.11.1 (bastide @ 2e51b3b, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.11.1) ----------
+FROM ghcr.io/baloodusudouest/bastide:1.11.1 AS img-bastide
 
 # ---------- Image d'exécution ----------
 FROM python:3.12-slim-bookworm
