@@ -145,8 +145,8 @@ COPY --from=py-ephemeride /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Bastide 1.3.0 (bastide @ a45eff5, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.3.0) ----------
-FROM ghcr.io/baloodusudouest/bastide:1.3.0 AS img-bastide
+# ---------- Bastide 1.11.1 (bastide @ 2e51b3b, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.11.1) ----------
+FROM ghcr.io/baloodusudouest/bastide:1.11.1 AS img-bastide
 
 # ---------- Image d'exécution ----------
 FROM python:3.12-slim-bookworm

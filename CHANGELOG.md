@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.7.1 — 6 décembre 2026 (Bastide 1.11.1 embarquée, accès au paquet ghcr ouvert)
+- **Accès au paquet `bastide` ouvert par Julien** (06/12/2026 : Package settings › Manage Actions access › `bac-a-sable` en lecture) : la construction de l'image était refusée (403) depuis la 0.5.0.
+- **Bastide 1.3.0 → 1.11.1** : `applis.yaml` (commit `2e51b3b`, toujours `source: ghcr`), `Dockerfile` régénéré, `tests/test_bastide.py`. Bout en bout avec le code 1.11.1 vert ici (lanceurs inchangés).
+- **Jamais essayé sur la vraie installation.**
+
 ## 0.7.0 — 6 décembre 2026 (applis à jour sauf Bastide ; Douze points 1.20.0 : arrivées simulées, faux Home Assistant, écran télé)
 - **Applis embarquées à leur dernière version** (`applis.yaml`, `Dockerfile` régénéré par `tools/dockerfile.py`) :
   L'Anneau 0.22.2 → 0.22.5, carnet 3.6.1 → 3.8.2, **Douze points 1.14.2 → 1.20.0**, Gazette 0.31.6 → 0.32.3,
