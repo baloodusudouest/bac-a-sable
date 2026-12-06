@@ -3,6 +3,7 @@
 ## 0.7.1 — 6 décembre 2026 (Bastide 1.11.1 embarquée, accès au paquet ghcr ouvert)
 - **Accès au paquet `bastide` ouvert par Julien** (06/12/2026 : Package settings › Manage Actions access › `bac-a-sable` en lecture) : la construction de l'image était refusée (403) depuis la 0.5.0.
 - **Bastide 1.3.0 → 1.11.1** : `applis.yaml` (commit `2e51b3b`, toujours `source: ghcr`), `Dockerfile` régénéré, `tests/test_bastide.py`. Bout en bout avec le code 1.11.1 vert ici (lanceurs inchangés).
+- `test_dockerfile_bastide_depuis_ghcr_sans_git` sauté dans l'image (tools/ n'y est pas copié) : premier passage des essais dans l'image depuis la 0.5.0, 85 verts sur 86 avant ce correctif.
 - **Jamais essayé sur la vraie installation.**
 
 ## 0.7.0 — 6 décembre 2026 (applis à jour sauf Bastide ; Douze points 1.20.0 : arrivées simulées, faux Home Assistant, écran télé)

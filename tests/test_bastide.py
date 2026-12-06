@@ -64,6 +64,9 @@ def test_bastide_environnement_sans_service_ni_vrai_jeton(tmp_path, monkeypatch)
 
 
 def test_dockerfile_bastide_depuis_ghcr_sans_git():
+    # 0.7.1 : dans l'image, tools/ et le Dockerfile ne sont pas copiés : ce contrôle ne vaut que dans le dépôt (la CI
+    # le passe avant de construire). Test resté inaperçu tant que l'image ne se construisait pas (403 de la 0.5.0).
+    pytest.importorskip("dockerfile", reason="tools/dockerfile.py absent (dans l'image)")
     import dockerfile
     texte = dockerfile.fabriquer()
     assert (RACINE / "Dockerfile").read_text(encoding="utf-8") == texte
