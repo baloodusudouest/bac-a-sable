@@ -4,8 +4,8 @@ Les applis maison, lancées pour de vrai mais sur une **fausse maison** : on y e
 carnet, une soirée Douze points avec des téléphones simulés, ou n'importe quel écran d'une autre appli, sans rien
 écrire chez les vrais services (iCloud, Immich, Home Assistant, Paperless…) et sans créer de faux positifs.
 
-- **Applis** : les 13 applis maison sont embarquées (code de leur dépôt, au commit noté dans `applis.yaml` ; Bastide, au dépôt privé, vient de son image ghcr) et
-  démarrent à la demande, chacune sur son port (8110 à 8122). Arrêt seul après 30 minutes sans usage.
+- **Applis** : les 14 applis maison sont embarquées (code de leur dépôt, au commit noté dans `applis.yaml` ; Bastide, au dépôt privé, vient de son image ghcr) et
+  démarrent à la demande, chacune sur son port (8110 à 8123). Arrêt seul après 30 minutes sans usage.
 - **Personnes** : inventées (avec liens de famille), pièges (homonymes, accents, dates incomplètes, doublons…), ou
   copies de vraies fiches de carnet (prénom, nom, naissance, genre ; lecture seule ; effacées après 30 jours sauf
   épinglées).

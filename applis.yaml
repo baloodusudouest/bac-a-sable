@@ -44,8 +44,8 @@ applis:
   carnet:
     nom: carnet
     depot: carnet
-    version: 3.8.2
-    sha: 6d92f659992c42887a676bcc4ef9bdc0b0098981
+    version: 3.11.0
+    sha: 942f1f2c032e27a16291b76da5cd50a2cd93c717
     port: 8111
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -85,8 +85,8 @@ applis:
   douze-points:
     nom: Douze points
     depot: douze-points
-    version: 1.20.0
-    sha: 804473df8482138f11cbeaa7bf5edff92387d5ca
+    version: 1.22.0
+    sha: 1cc3643ba367bacbefdb84e19d880b175d5e4f80
     port: 8114
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -97,8 +97,8 @@ applis:
   gazette:
     nom: Gazette
     depot: gazette
-    version: 0.32.3
-    sha: bdd4556d8bf99d37545e8d3a1d0801d6a8258a45
+    version: 0.33.0
+    sha: 0309a7389626b3ea866544ed62cb3040a6c7d31f
     port: 8115
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -152,8 +152,8 @@ applis:
   sillage:
     nom: Sillage
     depot: sillage
-    version: 0.26.7
-    sha: 256f7ca42cd94e87eeabd461a722dac98b5493fe
+    version: 0.28.0
+    sha: 88c400e9a0d4725faf9b114154a52bce02caf338
     port: 8119
     lanceur: demo
     module: tests.interface.serveur
@@ -216,6 +216,22 @@ applis:
     static: /app/app/static
     personnes: non
     memoire: 300
+  # 0.8.0 : Registre (dépôt public), seul maître des séjours de la maison d'hôtes. Branché (lanceur écrit ici,
+  # lanceurs/registre.py) : il lit les personnes de carnet simulé (inventées seulement) et annonce ses séjours à la
+  # Gazette et à carnet simulés ; Sillage reste en démo (lien coupé) ; Home Assistant est un faux (calendriers et
+  # jetons des chambres notés au journal, rien ne part). Port 8123 : la plage devient 8110-8123.
+  registre:
+    nom: Registre
+    depot: registre
+    version: 0.6.0
+    sha: 95729685bcfb4b554dc84536ebda3e1c7b3fc58e
+    port: 8123
+    lanceur: bac
+    mot_de_passe: essai-bac-a-sable
+    site: /usr/local/lib/python3.12/site-packages
+    static: /app/app/static
+    personnes: oui
+    memoire: 250
 
 # 0.4.0 — liens entre applis simulées, recopiés des flux du coffre (docs/flux-maison.json en est la copie figée ; un
 # test vérifie que les deux disent la même chose). Une ligne par flux :
@@ -228,6 +244,7 @@ applis:
 #   moyen             autre chose qu'une adresse http (« fichier ») : pas simulé en 0.4.0
 liens:
   - {de: anneau, vers: carnet, nature: donnees, portee: annuaire}
+  - {de: anneau, vers: bastide, nature: cookie, portee: hors}
   - {de: anneau, vers: gazette, nature: cookie, portee: hors}
   - {de: anneau, vers: kit-urgence, nature: cookie, portee: hors}
   - {de: anneau, vers: millesime, nature: cookie, portee: hors}
@@ -244,9 +261,12 @@ liens:
   - {de: sillage, vers: anneau, nature: donnees, portee: hors}
   - {de: transhumance, vers: anneau, nature: donnees, portee: hors}
   - {de: ephemeride, vers: anneau, nature: donnees, portee: hors}
+  - {de: bastide, vers: anneau, nature: donnees, portee: hors}
   - {de: carnet, vers: douze-points, nature: donnees, appelant: douze-points, variable: DOUZE_POINTS_CARNET_URL}
   - {de: carnet, vers: gazette, nature: donnees, appelant: gazette, variable: GAZETTE_CARNET_URL}
   - {de: carnet, vers: kit-urgence, nature: donnees, appelant: carnet, variable: KIT_URL, moyen: fichier}
+  - {de: carnet, vers: bastide, nature: donnees, appelant: bastide, variable: BASTIDE_CARNET_URL}
+  - {de: carnet, vers: registre, nature: donnees, appelant: registre, variable: REGISTRE_CARNET_URL}
   - {de: carnet, vers: sillage, nature: donnees, appelant: sillage, variable: SILLAGE_CARNET_URL}
   - {de: chambre-noire, vers: millesime, nature: donnees, appelant: millesime}
   - {de: chambre-noire, vers: sillage, nature: donnees, appelant: sillage}
@@ -259,3 +279,6 @@ liens:
   - {de: sillage, vers: carnet, nature: donnees, appelant: carnet, variable: CARNET_SILLAGE_URL}
   - {de: sillage, vers: gazette, nature: donnees, appelant: gazette, variable: GAZETTE_SILLAGE_URL}
   - {de: sillage, vers: millesime, nature: donnees, appelant: millesime, variable: MILLESIME_SILLAGE_URL}
+  - {de: registre, vers: carnet, nature: donnees, appelant: registre, variable: REGISTRE_CARNET_URL}
+  - {de: registre, vers: gazette, nature: donnees, appelant: registre, variable: REGISTRE_GAZETTE_URL}
+  - {de: registre, vers: sillage, nature: donnees, appelant: registre, variable: REGISTRE_SILLAGE_URL}

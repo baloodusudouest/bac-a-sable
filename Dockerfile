@@ -35,10 +35,10 @@ COPY --from=py-anneau /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- carnet 3.8.2 (carnet @ 6d92f65) ----------
+# ---------- carnet 3.11.0 (carnet @ 942f1f2) ----------
 FROM python:3.12-slim-bookworm AS py-carnet
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#6d92f659992c42887a676bcc4ef9bdc0b0098981 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#942f1f2c032e27a16291b76da5cd50a2cd93c717 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-carnet
 COPY --from=py-carnet /src /build
@@ -65,20 +65,20 @@ COPY --from=py-comptoir /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Douze points 1.20.0 (douze-points @ 804473d) ----------
+# ---------- Douze points 1.22.0 (douze-points @ 1cc3643) ----------
 FROM python:3.12-slim-bookworm AS py-douze-points
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#804473df8482138f11cbeaa7bf5edff92387d5ca /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#1cc3643ba367bacbefdb84e19d880b175d5e4f80 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-douze-points
 COPY --from=py-douze-points /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Gazette 0.32.3 (gazette @ bdd4556) ----------
+# ---------- Gazette 0.33.0 (gazette @ 0309a73) ----------
 FROM python:3.12-slim-bookworm AS py-gazette
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#bdd4556d8bf99d37545e8d3a1d0801d6a8258a45 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#0309a7389626b3ea866544ed62cb3040a6c7d31f /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-gazette
 COPY --from=py-gazette /src /build
@@ -115,10 +115,10 @@ COPY --from=py-scriptorium /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Sillage 0.26.7 (sillage @ 256f7ca) ----------
+# ---------- Sillage 0.28.0 (sillage @ 88c400e) ----------
 FROM python:3.12-slim-bookworm AS py-sillage
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/sillage.git#256f7ca42cd94e87eeabd461a722dac98b5493fe /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/sillage.git#88c400e9a0d4725faf9b114154a52bce02caf338 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-sillage
 COPY --from=py-sillage /src /build
@@ -147,6 +147,16 @@ RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
 # ---------- Bastide 1.11.1 (bastide @ 2e51b3b, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.11.1) ----------
 FROM ghcr.io/baloodusudouest/bastide:1.11.1 AS img-bastide
+
+# ---------- Registre 0.6.0 (registre @ 9572968) ----------
+FROM python:3.12-slim-bookworm AS py-registre
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
+ADD --keep-git-dir=false https://github.com/baloodusudouest/registre.git#95729685bcfb4b554dc84536ebda3e1c7b3fc58e /src
+RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
+FROM node:22-bookworm-slim AS ui-registre
+COPY --from=py-registre /src /build
+WORKDIR /build/frontend
+RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
 # ---------- Image d'exécution ----------
 FROM python:3.12-slim-bookworm
@@ -203,6 +213,9 @@ COPY --from=py-ephemeride /site /applis/ephemeride/site
 COPY --from=ui-ephemeride /out /applis/ephemeride/src/app/static
 COPY --from=img-bastide /app /applis/bastide/src
 COPY --from=img-bastide /usr/local/lib/python3.12/site-packages /applis/bastide/site
+COPY --from=py-registre /src /applis/registre/src
+COPY --from=py-registre /site /applis/registre/site
+COPY --from=ui-registre /out /applis/registre/src/app/static
 # Chromium de Gazette, installé par sa propre version de Playwright
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
 RUN if [ -d /applis/gazette/site/playwright ]; then \
@@ -226,7 +239,7 @@ ENV TZ=Europe/Paris \
     BAC_PORT=8104 \
     PYTHONUNBUFFERED=1
 
-EXPOSE 8104 8110-8122
+EXPOSE 8104 8110-8123
 HEALTHCHECK --interval=60s --timeout=5s --retries=3 \
   CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8104/health')" || exit 1
 ENTRYPOINT ["/entrypoint.sh"]

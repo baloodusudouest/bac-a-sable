@@ -218,3 +218,43 @@ def test_remise_a_zero_de_la_maison(client):
     scen = json.loads((g.dossier("gazette") / "scenario.json").read_text())
     assert {p["id"] for p in scen["personnes_detail"]} >= {p["id"] for p in inventes}
     client.post("/api/applis/tout-arreter")
+
+
+@pytest.mark.skipif(not all(installee(x) for x in ("carnet", "gazette", "registre")),
+                    reason="carnet, Gazette ou Registre absent")
+def test_registre_annonce_ses_sejours_a_la_gazette_et_a_carnet(client):
+    """0.8.0 : Registre simulé crée ses séjours avec les personnes inventées du scénario (jamais une copie de vraie
+    fiche) et les annonce à la Gazette et à carnet simulés (accusés reçus) ; Sillage, encore en démo, reste coupé."""
+    ids = client.post("/api/personnes/inventer", json={"nombre": 4, "graine": 5, "variete": 0}).json()["ajoutees"]
+    with base.base(main.ETAT["cfg"].data) as cx:
+        vraie = base.ajouter_personne(cx, "reelle", VRAIE, "vrai-456")
+    sid = client.post("/api/scenarios", json={"nom": "Séjours", "applis": ["registre"],
+                                              "personnes": ids + [vraie]}).json()["id"]
+    r = client.post(f"/api/scenarios/{sid}/jouer", json={"appli": "registre"})
+    assert r.status_code == 200, r.text
+    applis = {a["id"]: a for a in client.get("/api/applis").json()["applis"]}
+    assert applis["registre"]["branchee"] and applis["registre"]["etat"] == "demarree"
+    assert all(applis[x]["etat"] == "demarree" for x in ("carnet", "gazette"))         # cascade
+    sejours = relais(client, "registre", "GET", "/api/sejours").json()["sejours"]
+    assert len(sejours) == 4, sejours
+    noms = {i["nom"] for s in sejours for i in s["invites"]}
+    assert "Réelline Copievraie" not in noms
+    # les annonces partent (boucle des annonces de Registre) : Gazette et carnet accusent réception
+    fiche = {}
+    for _ in range(60):
+        fiche = relais(client, "registre", "GET", f"/api/sejours/{sejours[0]['id']}").json()
+        envois = {e["abonne"]: e for e in fiche["envois"]}
+        if envois["gazette"]["a_jour"] and envois["carnet"]["a_jour"]:
+            break
+        asyncio.run(asyncio.sleep(0.5))
+    envois = {e["abonne"]: e for e in fiche["envois"]}
+    assert envois["gazette"]["a_jour"] and envois["carnet"]["a_jour"], envois
+    assert envois["sillage"]["relie"] is False                         # Sillage encore en démo
+    g = relais(client, "registre", "GET", f"/api/sejours/{sejours[0]['id']}/gazette").json()
+    assert g["erreur"] == "", g                                         # la Gazette a bien reçu le séjour
+    # « Nouveau séjour » : seulement des personnes inventées
+    gens = relais(client, "registre", "GET", "/api/personnes").json()
+    assert "Copievraie" not in json.dumps(gens, ensure_ascii=False)
+    refus = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    assert not [x for x in refus if x["appli"] == "registre"], refus
+    client.post("/api/applis/registre/arreter")

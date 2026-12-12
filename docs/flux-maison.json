@@ -1,8 +1,13 @@
 {
  "source": "carte de la maison (coffre), flux entre applis maison",
- "commit_coffre": "be69fff",
- "tire_le": "2026-11-22",
+ "commit_coffre": "581f1f3",
+ "tire_le": "2026-12-12",
  "flux": [
+  {
+   "de": "anneau",
+   "vers": "bastide",
+   "nature": "cookie"
+  },
   {
    "de": "anneau",
    "vers": "carnet",
@@ -39,8 +44,18 @@
    "nature": "cookie"
   },
   {
+   "de": "bastide",
+   "vers": "anneau",
+   "nature": "donnees"
+  },
+  {
    "de": "carnet",
    "vers": "anneau",
+   "nature": "donnees"
+  },
+  {
+   "de": "carnet",
+   "vers": "bastide",
    "nature": "donnees"
   },
   {
@@ -56,6 +71,11 @@
   {
    "de": "carnet",
    "vers": "kit-urgence",
+   "nature": "donnees"
+  },
+  {
+   "de": "carnet",
+   "vers": "registre",
    "nature": "donnees"
   },
   {
@@ -122,6 +142,21 @@
    "de": "millesime",
    "vers": "transhumance",
    "nature": "commande"
+  },
+  {
+   "de": "registre",
+   "vers": "carnet",
+   "nature": "donnees"
+  },
+  {
+   "de": "registre",
+   "vers": "gazette",
+   "nature": "donnees"
+  },
+  {
+   "de": "registre",
+   "vers": "sillage",
+   "nature": "donnees"
   },
   {
    "de": "scriptorium",

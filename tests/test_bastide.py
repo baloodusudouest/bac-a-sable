@@ -76,7 +76,7 @@ def test_dockerfile_bastide_depuis_ghcr_sans_git():
     assert "baloodusudouest/bastide.git" not in texte                      # dépôt privé : jamais lu par git sans jeton
     assert "py-bastide" not in texte and "ui-bastide" not in texte
     assert "baloodusudouest/gazette.git#" in texte                         # les autres restent construites depuis git
-    assert "EXPOSE 8104 8110-8122" in texte
+    assert "EXPOSE 8104 8110-8123" in texte                                # 0.8.0 : Registre sur 8123
 
 
 # ---------------------------------------------------------------- 0.6.0 : faux services de la lecture (Bastide 1.3.0)

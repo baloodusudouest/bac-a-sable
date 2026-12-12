@@ -1,5 +1,25 @@
 # Journal des versions
 
+## 0.8.0 — 12 décembre 2026 (applis à jour, Registre embarqué, lieux inventés pour l'ouverture de Douze points)
+Demande de Julien du 12/12/2026 : « Regarde les retards et mets à jour le bac à sable ».
+- **Applis à leur dernière version** (`applis.yaml`, `Dockerfile` régénéré) : carnet 3.8.2 → **3.11.0**, Douze points
+  1.20.0 → **1.22.0** (ouverture « tout le monde est là », film de l'ouverture), Gazette 0.32.3 → **0.33.0**, Sillage
+  0.26.7 → **0.28.0** (séjours venus de Registre). Les autres étaient à jour.
+- **Registre 0.6.0 embarqué** (14e appli, port **8123** : la plage devient **8110-8123**), branché : lanceur
+  `lanceurs/registre.py` ; quatre séjours inventés avec les personnes inventées du scénario (jamais une copie de vraie
+  fiche), annoncés à la Gazette et à carnet simulés (accusés reçus) ; Sillage encore en démo (lien coupé) ; faux Home
+  Assistant des tests de Registre ; « Nouveau séjour » ne montre que les personnes inventées.
+- **Lieux inventés** (carnet simulé, choix de Julien) : adresse inventée « <n> rue du Bac-à-Sable » dans la ville de
+  chaque personne inventée, **faux Nominatim** (aucun réseau : centre de la ville, rue à moins de 2 km), fiche « Chez
+  nous » (sans prénom, à Dijon) dans Réglages › Ma fiche ; lieux calculés au démarrage. L'ouverture de Douze points
+  simulé a ses zooms, son point d'arrivée, et « Préparer la vidéo » peut s'y essayer. Tuiles de carte chargées par le
+  navigateur chez OpenFreeMap (choix de Julien : seuls des points inventés y passent).
+- Liens : table `liens:` alignée sur le coffre (39 flux : ceux de Bastide, jamais recopiés depuis la 0.5.0, et ceux de
+  Registre) ; `docs/flux-maison.json` refait ; 8 liens branchés.
+- Tests : ouverture avec lieux inventés (Douze points 1.22 + carnet 3.11), annonces de Registre jusqu'à la Gazette et
+  carnet, catalogue de 14 applis.
+- **Jamais essayé sur la vraie installation** (stack à passer à 8110-8123).
+
 ## 0.7.1 — 6 décembre 2026 (Bastide 1.11.1 embarquée, accès au paquet ghcr ouvert)
 - **Accès au paquet `bastide` ouvert par Julien** (06/12/2026 : Package settings › Manage Actions access › `bac-a-sable` en lecture) : la construction de l'image était refusée (403) depuis la 0.5.0.
 - **Bastide 1.3.0 → 1.11.1** : `applis.yaml` (commit `2e51b3b`, toujours `source: ghcr`), `Dockerfile` régénéré, `tests/test_bastide.py`. Bout en bout avec le code 1.11.1 vert ici (lanceurs inchangés).

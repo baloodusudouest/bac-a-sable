@@ -1,4 +1,4 @@
-# Tests, puis construction de l'image (les 13 applis embarquées, construites depuis leurs dépôts), essais de bout en
+# Tests, puis construction de l'image (les 14 applis embarquées, construites depuis leurs dépôts), essais de bout en
 # bout DANS l'image (chaque appli démarre, s'ouvre par le relais ; soirée Douze points ; carnet), puis publication.
 name: Image Docker
 on:
@@ -52,7 +52,7 @@ jobs:
           if timeout 30 docker run --rm essai:local >/dev/null 2>&1; then echo "a démarré sans mot de passe"; exit 1; fi
           mkdir -p "$RUNNER_TEMP/donnees"
           docker run -d --name essai -v "$RUNNER_TEMP/donnees:/data" -e MAISON_PASSWORD=essai-essai-essai \
-            -p 8104:8104 -p 8110-8122:8110-8122 essai:local
+            -p 8104:8104 -p 8110-8123:8110-8123 essai:local
           for i in $(seq 1 90); do curl -fs http://127.0.0.1:8104/health >/dev/null && break; sleep 1; done
           docker logs essai 2>&1 | tail -20
           curl -fs http://127.0.0.1:8104/health
@@ -64,6 +64,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8115/api/eurovisions)" = 401
           # 0.5.0 : Bastide (8122, image copiée depuis ghcr) reste derrière la connexion du relais
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8122/api/biens)" = 401
+          # 0.8.0 : Registre (8123) reste derrière la connexion du relais
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8123/api/sejours)" = 401
           # le faux annuaire de l'Anneau n'est pas publié
           if curl -s -m 3 http://127.0.0.1:9104/health; then echo "faux annuaire joignable de dehors"; exit 1; fi
       - uses: docker/build-push-action@v6

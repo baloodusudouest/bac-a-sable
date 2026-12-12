@@ -110,6 +110,32 @@ def test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele(client):
     client.post("/api/applis/douze-points/arreter")
 
 
+@pytest.mark.skipif(not (installee("douze-points") and installee("carnet")), reason="Douze points ou carnet absent")
+def test_douze_points_122_ouverture_avec_lieux_inventes(client):
+    """0.8.0 (Douze points 1.21-1.22, carnet 3.9+) : carnet simulé place chaque invité inventé par le faux Nominatim
+    (adresse inventée, jamais le réseau) et donne « Chez nous » (Réglages › Ma fiche) : l'ouverture de la soirée
+    simulée a ses lieux, ses groupes et son point d'arrivée ; pas encore de film."""
+    ids = client.post("/api/personnes/inventer", json={"nombre": 5, "graine": 21}).json()["ajoutees"]
+    sid = client.post("/api/scenarios", json={"nom": "Ouverture", "applis": ["douze-points"], "personnes": ids,
+                                              "reglages": {"douze-points": {"telephones": 2, "chansons": 5}}}).json()["id"]
+    r = client.post(f"/api/scenarios/{sid}/jouer", json={"appli": "douze-points"})
+    assert r.status_code == 200, r.text
+    soiree = r.json()["soiree"]
+    o = asyncio.run(par_le_relais("douze-points", "GET", f"/api/soirees/{soiree['soiree_id']}/ouverture",
+                                  cookies=cookies_du_bac(client)))
+    assert o.status_code == 200, o.text
+    d = o.json()
+    assert d["chez_moi"] and d["chez_moi"]["precision"] == "maison"
+    assert abs(d["chez_moi"]["lat"] - 47.32) < 0.05 and abs(d["chez_moi"]["lon"] - 5.04) < 0.05     # Dijon inventé
+    assert d["groupes"], d                                    # les invités inventés ont leur lieu
+    assert all(g["lieu"]["precision"] == "maison" for g in d["groupes"])
+    assert len(d["empreinte"]) == 20 and d["film"]["present"] is False
+    assert "Chez nous" not in [g["prenom"] for g in d["invites"]]     # Ma fiche n'est jamais un invité
+    refus = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    assert not [x for x in refus if x["appli"] in ("carnet", "douze-points")], refus
+    client.post("/api/applis/douze-points/arreter")
+
+
 @pytest.mark.skipif(not installee("douze-points"), reason="Douze points absent")
 def test_relais_garde_les_cookies(client):
     client.post("/api/applis/douze-points/demarrer")
@@ -148,7 +174,7 @@ def test_carnet_avec_les_personnes_du_scenario(client):
     assert "vandenbroucke" in texte and "ågren" in texte
     gens = {p["id"]: p for p in client.get("/api/personnes").json()["personnes"]}
     assert all(gens[i]["nom"].casefold() in texte for i in ids if gens[i]["nom"])
-    assert len(contacts.json()) == len(ids) + len(pieges)
+    assert len(contacts.json()) == len(ids) + len(pieges) + 1          # 0.8.0 : + « Chez nous » (Ma fiche)
     page = asyncio.run(par_le_relais("carnet", "GET", "/", cookies=cookies_du_bac(client)))
     # l'interface n'est pas bâtie hors de l'image : on vérifie seulement que la réponse passe le relais
     assert page.status_code in (200, 404)

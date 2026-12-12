@@ -40,7 +40,7 @@ def test_table_des_liens_egale_la_copie_figee_des_flux_du_coffre():
     applis = catalogue(CATALOGUE)
     ecart = L.comparer(L.charger(CATALOGUE), L.flux_figes(FLUX), applis)
     assert ecart == {"manquants": [], "en_trop": []}
-    assert len(L.flux_figes(FLUX)) == 32                       # le coffre en compte 32 (20/11/2026)
+    assert len(L.flux_figes(FLUX)) == 39                       # le coffre en compte 39 (12/12/2026 : Bastide, Registre)
 
 
 def test_copie_figee_sans_adresse_ni_valeur():
@@ -55,7 +55,9 @@ def test_liens_branches_et_flux_sans_lanceur_signales():
     liens = L.Liens(L.charger(CATALOGUE), applis)
     branches = {(x.de, x.vers) for x in liens.branches()}
     assert branches == {("carnet", "douze-points"), ("carnet", "gazette"), ("douze-points", "carnet"),
-                        ("douze-points", "gazette"), ("gazette", "carnet")}
+                        ("douze-points", "gazette"), ("gazette", "carnet"),
+                        # 0.8.0 : Registre lit carnet et annonce ses séjours à la Gazette et à carnet
+                        ("carnet", "registre"), ("registre", "carnet"), ("registre", "gazette")}
     coupes = [x for x in liens.etat() if not x["branche"] and x["portee"] == "simule"]
     # chaque flux entre applis dont un bout n'a pas encore de lanceur est signalé, avec son motif
     assert coupes and all("encore en démo" in x["motif"] for x in coupes if x["de"] != "carnet" or x["vers"] != "kit-urgence")
@@ -115,7 +117,7 @@ def test_lancement_refuse_une_adresse_hors_127_et_le_vrai_jeton(tmp_path, monkey
 
 def test_autotest_rouge_si_une_adresse_de_lien_sort(client):
     lu = client.get("/api/autotest").json()
-    assert lu["liens"]["ok"] is True and "5 liens branchés" in lu["liens"]["message"]
+    assert lu["liens"]["ok"] is True and "8 liens branchés" in lu["liens"]["message"]
     main.ETAT["gestionnaire"].applis["comptoir"].env = {"COMPTOIR_MISTRAL_URL": "https://api.mistral.ai/v1"}
     r = client.post("/api/autotest").json()
     assert r["ok"] is False and "127.0.0.1" in r["message"]
@@ -126,9 +128,9 @@ def test_autotest_rouge_si_une_adresse_de_lien_sort(client):
 def test_api_des_liens_et_badge_encore_en_demo(client):
     liens = client.get("/api/liens").json()
     assert liens["ecart"] == {"manquants": [], "en_trop": []}
-    assert sum(1 for x in liens["liens"] if x["branche"]) == 5
+    assert sum(1 for x in liens["liens"] if x["branche"]) == 8               # 0.8.0 : + 3 liens de Registre
     applis = {a["id"]: a for a in client.get("/api/applis").json()["applis"]}
-    assert {a for a, x in applis.items() if not x["demo"]} == {"carnet", "douze-points", "gazette"}
+    assert {a for a, x in applis.items() if not x["demo"]} == {"carnet", "douze-points", "gazette", "registre"}
     assert applis["sillage"]["demo"] and applis["millesime"]["demo"]
     assert applis["gazette"]["appelle"] == ["carnet", "Douze points"]
     d = client.get("/api/applis").json()
@@ -300,7 +302,7 @@ def test_catalogue_gazette_branchee():
 
 
 def test_ports_des_applis_derriere_le_relais_et_sa_connexion(client):
-    """Les ports 8110 à 8122 (carnet simulé y garde des copies de vraies fiches) passent tous par le relais : sans
+    """Les ports 8110 à 8123 (carnet simulé y garde des copies de vraies fiches) passent tous par le relais : sans
     connexion au Bac à sable, rien (seule la porte des invités de Douze points reste ouverte aux vrais téléphones)."""
     async def sans_connexion(relais, chemin):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=relais),
