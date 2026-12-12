@@ -30,8 +30,8 @@ applis:
   anneau:
     nom: L'Anneau
     depot: anneau
-    version: 0.22.5
-    sha: e726b411a1368598ad5af315b468307a996f32db
+    version: 0.22.6
+    sha: 99029fe5f71106a939b1701d007ea5e0b6462660
     port: 8110
     lanceur: demo
     module: tests.interface.serveur

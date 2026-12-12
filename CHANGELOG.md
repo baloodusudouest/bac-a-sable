@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.9.1 — 12 décembre 2026 (L'Anneau 0.22.6)
+- **L'Anneau 0.22.5 → 0.22.6** (famille Hôte et pictogramme « clé » ; la démonstration de l'Anneau a sept familles) : `applis.yaml` (commit 99029fe), `Dockerfile` régénéré par `tools/dockerfile.py`. Choix de Julien du 12/12/2026. Lanceurs inchangés.
+- **Jamais essayé sur la vraie installation.**
+
 ## 0.9.0 — 12 décembre 2026 (applis à jour, rose craie, tests d'écran, adresses inconnues : 404)
 - **Applis embarquées à leurs versions du 12/12/2026** (audit « 20 signes ») : carnet 3.12.0 (date illisible sous son champ, échelle du socle), Douze points 1.22.1 (images légères pour les invités), Registre 0.6.2 (liste vide avec une action), Gazette 0.33.1, Sillage 0.28.1, Bastide 1.11.2 (erreurs sous le champ, bleu ardoise ; `source: ghcr`), Scriptorium 0.8.5, Comptoir 0.8.4, Chambre noire 0.11.2, Millésime 2.16.4, Éphéméride 3.4.1 (`applis.yaml`, `Dockerfile` régénéré par `tools/dockerfile.py`). Lanceurs inchangés.
 - **Couleur** : rose craie `#df92d8` (oklch 0.76 0.13 330) au lieu du cyan lagon `#5cc6d6`, trop près du socle et de Chambre noire : `app.css` (et les rayures), icône et PNG, filigrane, bandeau du relais. Choix de Julien du 12/12/2026.

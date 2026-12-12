@@ -3,6 +3,8 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (12/12/2026) — 0.9.1 : L'Anneau 0.22.6 embarqué (famille Hôte, pictogramme « clé » ; `applis.yaml` commit 99029fe, `Dockerfile` régénéré). 69 verts ici (sans `BAC_ESSAI_APPLIS`) ; la CI de l'image rejoue le bout en bout. Jamais essayé sur la vraie installation.
+
 ## État (12/12/2026) — 0.9.0 : applis embarquées aux versions du 12/12/2026 (carnet 3.12.0, Douze points 1.22.1, Registre 0.6.2, Gazette 0.33.1, Sillage 0.28.1, Bastide 1.11.2, Scriptorium 0.8.5, Comptoir 0.8.4, Chambre noire 0.11.2, Millésime 2.16.4, Éphéméride 3.4.1) ; couleur rose craie `#df92d8` ; tests d'écran (`tests/test_ecran.py`, job « interface ») ; garde du socle 0.12.5. Bout en bout avec les applis non rejoué ici (`BAC_ESSAI_APPLIS` non construit dans cette session) : la CI de l'image le fait. Jamais essayé sur la vraie installation.
 
 ## État (12/12/2026) — 0.8.0 : carnet 3.11.0, Douze points 1.22.0, Gazette 0.33.0, Sillage 0.28.0 ; **Registre 0.6.0 embarqué** (port 8123, plage **8110-8123**, `lanceurs/registre.py` branché : séjours des personnes inventées, annonces à la Gazette et à carnet, Sillage coupé, `CarnetFiltre` pour « Nouveau séjour ») ; **lieux inventés** dans `lanceurs/carnet.py` (`faux_nominatim`, `CENTRES`, `_rue`, fiche `BAS-HOTE` « Chez nous » en Ma fiche, `lieux.calculer` au démarrage). Table `liens:` : 39 flux (Bastide et Registre ajoutés), 8 liens branchés. 75 verts ici avec `BAC_ESSAI_APPLIS` (carnet, Douze points, Gazette, Registre construits localement). **À faire par Julien** : stack `8110-8123:8110-8123` (et pare-feu si listé). Jamais essayé : vraie installation.
