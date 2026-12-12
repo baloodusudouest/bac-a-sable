@@ -3,7 +3,7 @@
 @import "shadcn-svelte/tailwind.css";
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   Thème du Bac à sable (charte du socle) : neutres chauds, toujours sombre, couleur cyan lagon #5cc6d6.
+   Thème du Bac à sable (charte du socle) : neutres chauds, toujours sombre, couleur rose craie #df92d8 (cyan lagon #5cc6d6 jusqu'au 12/12/2026, trop près du socle et de Chambre noire).
    Signature : les rayures du bac à sable (classe .rayures), reprises du bandeau posé sur les applis simulées.
    ───────────────────────────────────────────────────────────────────────────── */
 
@@ -16,8 +16,8 @@
 
 :root {
   color-scheme: dark;
-  --app: #5cc6d6;                         /* cyan lagon : la couleur du Bac à sable */
-  --app-contraste: #062a2e;               /* texte posé sur la couleur */
+  --app: #df92d8;                         /* rose craie, oklch(0.76 0.13 330) : la couleur du Bac à sable */
+  --app-contraste: #220c21;               /* texte posé sur la couleur */
 
   --radius: 0.75rem;
   --background: #151311;
@@ -104,7 +104,7 @@
   .titre { font-size: 2rem; line-height: 1.1; font-weight: 300; letter-spacing: -0.035em; }
   .etiquette { font-size: 0.72rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted-foreground); }
   /* Les rayures du bac à sable : sur ce qui est simulé et vivant (appli lancée, téléphone qui note). */
-  .rayures { background: repeating-linear-gradient(135deg, var(--app) 0 10px, #7fd4e0 10px 20px); color: var(--app-contraste); }
+  .rayures { background: repeating-linear-gradient(135deg, var(--app) 0 10px, #edb6e7 10px 20px); color: var(--app-contraste); }
   .rayures-douces { background: repeating-linear-gradient(135deg, oklch(0.78 0.1 210 / 0.10) 0 10px, transparent 10px 20px); }
   .chiffre { font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
 }

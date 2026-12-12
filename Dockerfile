@@ -35,50 +35,50 @@ COPY --from=py-anneau /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- carnet 3.11.0 (carnet @ 942f1f2) ----------
+# ---------- carnet 3.12.0 (carnet @ 9425a63) ----------
 FROM python:3.12-slim-bookworm AS py-carnet
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#942f1f2c032e27a16291b76da5cd50a2cd93c717 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#9425a631519923470d211e3db286a34940783c9f /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-carnet
 COPY --from=py-carnet /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Chambre noire 0.11.1 (chambre-noire @ bc1673f) ----------
+# ---------- Chambre noire 0.11.2 (chambre-noire @ 2f30b3b) ----------
 FROM python:3.12-slim-bookworm AS py-chambre-noire
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/chambre-noire.git#bc1673f4ecbcf6fdf6cdb9c1a2dbac5e1f625e64 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/chambre-noire.git#2f30b3b971514830338dbda2159cf08756d07cf2 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-chambre-noire
 COPY --from=py-chambre-noire /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Comptoir 0.8.3 (comptoir @ 71aa917) ----------
+# ---------- Comptoir 0.8.4 (comptoir @ 591524f) ----------
 FROM python:3.12-slim-bookworm AS py-comptoir
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/comptoir.git#71aa917c8248a2146fb0a1d8b11c20913f1d843e /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/comptoir.git#591524fca3f7a326492b3ac1562de71a092084a9 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-comptoir
 COPY --from=py-comptoir /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Douze points 1.22.0 (douze-points @ 1cc3643) ----------
+# ---------- Douze points 1.22.1 (douze-points @ 172b036) ----------
 FROM python:3.12-slim-bookworm AS py-douze-points
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#1cc3643ba367bacbefdb84e19d880b175d5e4f80 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#172b0362fe4cc082bc7e3e288b780411e3e34f63 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-douze-points
 COPY --from=py-douze-points /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Gazette 0.33.0 (gazette @ 0309a73) ----------
+# ---------- Gazette 0.33.1 (gazette @ 9ad9e3d) ----------
 FROM python:3.12-slim-bookworm AS py-gazette
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#0309a7389626b3ea866544ed62cb3040a6c7d31f /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/gazette.git#9ad9e3de5357c222a7eabb0a78e84dfa401c35ac /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-gazette
 COPY --from=py-gazette /src /build
@@ -95,30 +95,30 @@ COPY --from=py-kit-urgence /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Millésime 2.16.3 (millesime @ 600c8c7) ----------
+# ---------- Millésime 2.16.4 (millesime @ fd2c58c) ----------
 FROM python:3.12-slim-bookworm AS py-millesime
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/millesime.git#600c8c78c864bfdcd303bf2d79927b23c83e2d44 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/millesime.git#fd2c58cf53169cda7771505bc924f071c63a7ed9 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-millesime
 COPY --from=py-millesime /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Scriptorium 0.8.4 (scriptorium @ 7e0db38) ----------
+# ---------- Scriptorium 0.8.5 (scriptorium @ 8f443a0) ----------
 FROM python:3.12-slim-bookworm AS py-scriptorium
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/scriptorium.git#7e0db38d8bd9d8b23bb59ef0130f9cc881501f0a /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/scriptorium.git#8f443a061281f017f87c0f65c147de53dfd9d7fb /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-scriptorium
 COPY --from=py-scriptorium /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Sillage 0.28.0 (sillage @ 88c400e) ----------
+# ---------- Sillage 0.28.1 (sillage @ e312b46) ----------
 FROM python:3.12-slim-bookworm AS py-sillage
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/sillage.git#88c400e9a0d4725faf9b114154a52bce02caf338 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/sillage.git#e312b46f3d6bab7c90a4d5a1ca83132c67da6fe6 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-sillage
 COPY --from=py-sillage /src /build
@@ -135,23 +135,23 @@ COPY --from=py-transhumance /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Éphéméride 3.4.0 (verif-dates-photos @ 8ca410f) ----------
+# ---------- Éphéméride 3.4.1 (verif-dates-photos @ ffd0f1b) ----------
 FROM python:3.12-slim-bookworm AS py-ephemeride
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/verif-dates-photos.git#8ca410f9a4a20a513a080f036a441b33f1f2383a /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/verif-dates-photos.git#ffd0f1bf4c19e8dfa042bb1b969d85ab8d49f982 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-ephemeride
 COPY --from=py-ephemeride /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Bastide 1.11.1 (bastide @ 2e51b3b, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.11.1) ----------
-FROM ghcr.io/baloodusudouest/bastide:1.11.1 AS img-bastide
+# ---------- Bastide 1.11.2 (bastide @ c625dcc, dépôt privé : image ghcr.io/baloodusudouest/bastide:1.11.2) ----------
+FROM ghcr.io/baloodusudouest/bastide:1.11.2 AS img-bastide
 
-# ---------- Registre 0.6.0 (registre @ 9572968) ----------
+# ---------- Registre 0.6.2 (registre @ 2824965) ----------
 FROM python:3.12-slim-bookworm AS py-registre
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/registre.git#95729685bcfb4b554dc84536ebda3e1c7b3fc58e /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/registre.git#282496517473ad52e23715f3176d6f11ef518a92 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-registre
 COPY --from=py-registre /src /build

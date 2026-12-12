@@ -45,8 +45,8 @@
 
 ## 4. Design
 
-- Charte du socle, toujours sombre. Couleur proposée : **cyan lagon `#5cc6d6`** (absente du tableau de `format.md`).
-- Bandeau discret cyan « Bac à sable — rien ne sort » injecté par le relais en haut de chaque appli simulée.
+- Charte du socle, toujours sombre. Couleur : **rose craie `#df92d8`** depuis le 12/12/2026 (cyan lagon `#5cc6d6` avant : trop près du socle et de Chambre noire).
+- Bandeau discret rose (cyan jusqu'au 12/12/2026) « Bac à sable — rien ne sort » injecté par le relais en haut de chaque appli simulée.
 
 ## 5. Schéma de données
 

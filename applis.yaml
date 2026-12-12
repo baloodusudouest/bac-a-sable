@@ -44,8 +44,8 @@ applis:
   carnet:
     nom: carnet
     depot: carnet
-    version: 3.11.0
-    sha: 942f1f2c032e27a16291b76da5cd50a2cd93c717
+    version: 3.12.0
+    sha: 9425a631519923470d211e3db286a34940783c9f
     port: 8111
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -56,8 +56,8 @@ applis:
   chambre-noire:
     nom: Chambre noire
     depot: chambre-noire
-    version: 0.11.1
-    sha: bc1673f4ecbcf6fdf6cdb9c1a2dbac5e1f625e64
+    version: 0.11.2
+    sha: 2f30b3b971514830338dbda2159cf08756d07cf2
     port: 8112
     lanceur: demo
     module: tools.demo
@@ -71,8 +71,8 @@ applis:
   comptoir:
     nom: Comptoir
     depot: comptoir
-    version: 0.8.3
-    sha: 71aa917c8248a2146fb0a1d8b11c20913f1d843e
+    version: 0.8.4
+    sha: 591524fca3f7a326492b3ac1562de71a092084a9
     port: 8113
     lanceur: demo
     module: tools.demo
@@ -85,8 +85,8 @@ applis:
   douze-points:
     nom: Douze points
     depot: douze-points
-    version: 1.22.0
-    sha: 1cc3643ba367bacbefdb84e19d880b175d5e4f80
+    version: 1.22.1
+    sha: 172b0362fe4cc082bc7e3e288b780411e3e34f63
     port: 8114
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -97,8 +97,8 @@ applis:
   gazette:
     nom: Gazette
     depot: gazette
-    version: 0.33.0
-    sha: 0309a7389626b3ea866544ed62cb3040a6c7d31f
+    version: 0.33.1
+    sha: 9ad9e3de5357c222a7eabb0a78e84dfa401c35ac
     port: 8115
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -124,8 +124,8 @@ applis:
   millesime:
     nom: Millésime
     depot: millesime
-    version: 2.16.3
-    sha: 600c8c78c864bfdcd303bf2d79927b23c83e2d44
+    version: 2.16.4
+    sha: fd2c58cf53169cda7771505bc924f071c63a7ed9
     port: 8117
     lanceur: demo
     module: tests.interface.serveur
@@ -138,8 +138,8 @@ applis:
   scriptorium:
     nom: Scriptorium
     depot: scriptorium
-    version: 0.8.4
-    sha: 7e0db38d8bd9d8b23bb59ef0130f9cc881501f0a
+    version: 0.8.5
+    sha: 8f443a061281f017f87c0f65c147de53dfd9d7fb
     port: 8118
     lanceur: demo
     module: tools.demo
@@ -152,8 +152,8 @@ applis:
   sillage:
     nom: Sillage
     depot: sillage
-    version: 0.28.0
-    sha: 88c400e9a0d4725faf9b114154a52bce02caf338
+    version: 0.28.1
+    sha: e312b46f3d6bab7c90a4d5a1ca83132c67da6fe6
     port: 8119
     lanceur: demo
     module: tests.interface.serveur
@@ -180,8 +180,8 @@ applis:
   ephemeride:
     nom: Éphéméride
     depot: verif-dates-photos
-    version: 3.4.0
-    sha: 8ca410f9a4a20a513a080f036a441b33f1f2383a
+    version: 3.4.1
+    sha: ffd0f1bf4c19e8dfa042bb1b969d85ab8d49f982
     port: 8121
     lanceur: demo
     module: tests/interface/serveur.py
@@ -203,8 +203,8 @@ applis:
   bastide:
     nom: Bastide
     depot: bastide
-    version: 1.11.1
-    sha: 2e51b3bc28ea6ec2b0b2ed2813b1d66ecb8dbe2a
+    version: 1.11.2
+    sha: c625dcc53171685933b08c9f23297c1b47c3799c
     source: ghcr
     port: 8122
     lanceur: demo
@@ -223,8 +223,8 @@ applis:
   registre:
     nom: Registre
     depot: registre
-    version: 0.6.0
-    sha: 95729685bcfb4b554dc84536ebda3e1c7b3fc58e
+    version: 0.6.2
+    sha: 282496517473ad52e23715f3176d6f11ef518a92
     port: 8123
     lanceur: bac
     mot_de_passe: essai-bac-a-sable

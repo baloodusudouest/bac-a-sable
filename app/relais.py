@@ -36,7 +36,7 @@ BANDEAU = (
     '<div id="bac-a-sable-bandeau" title="{nom} {version} dans le Bac à sable : rien ne sort" '
     'style="position:fixed;z-index:2147483647;left:50%;top:max(4px,env(safe-area-inset-top));white-space:nowrap;'
     'transform:translateX(-50%);pointer-events:none;font:600 10px/1.6 Inter,system-ui,sans-serif;'
-    'letter-spacing:.04em;color:#062a2e;background:repeating-linear-gradient(135deg,#5cc6d6 0 10px,#7fd4e0 10px 20px);'
+    'letter-spacing:.04em;color:#220c21;background:repeating-linear-gradient(135deg,#df92d8 0 10px,#edb6e7 10px 20px);'
     'padding:1px 10px;border-radius:999px;box-shadow:0 1px 6px rgba(0,0,0,.35);opacity:.92">'
     'Bac à sable</div>')
 
@@ -112,7 +112,7 @@ class Relais:
             return HTMLResponse(
                 f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
                 f'<body style="background:#151311;color:#f2ece2;font:16px system-ui;padding:2rem">'
-                f'<p>Connecte-toi d\'abord au <a style="color:#5cc6d6" href="{adresse}">Bac à sable</a>, '
+                f'<p>Connecte-toi d\'abord au <a style="color:#df92d8" href="{adresse}">Bac à sable</a>, '
                 f'à la même adresse, puis reviens ici.</p>', status_code=401)
         if self.g.bloque:
             return HTMLResponse(f"<p>{self.g.bloque}</p>", status_code=503)
@@ -147,7 +147,7 @@ class Relais:
                 f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
                 f'<body style="background:#151311;color:#f2ece2;font:16px system-ui;padding:2rem;max-width:36rem">'
                 f'<p id="bac-a-sable-memoire">{self.appli.nom} a été arrêtée pour libérer la mémoire ; ses données '
-                f'sont gardées.</p><p><a style="color:#5cc6d6" href="{lien}">La rouvrir</a></p>', status_code=503)
+                f'sont gardées.</p><p><a style="color:#df92d8" href="{lien}">La rouvrir</a></p>', status_code=503)
         return JSONResponse({"detail": f"{self.appli.nom} {MESSAGE_MEMOIRE}.", "arret_memoire": True},
                             status_code=503)
 

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.9.0 — 12 décembre 2026 (applis à jour, rose craie, tests d'écran, adresses inconnues : 404)
+- **Applis embarquées à leurs versions du 12/12/2026** (audit « 20 signes ») : carnet 3.12.0 (date illisible sous son champ, échelle du socle), Douze points 1.22.1 (images légères pour les invités), Registre 0.6.2 (liste vide avec une action), Gazette 0.33.1, Sillage 0.28.1, Bastide 1.11.2 (erreurs sous le champ, bleu ardoise ; `source: ghcr`), Scriptorium 0.8.5, Comptoir 0.8.4, Chambre noire 0.11.2, Millésime 2.16.4, Éphéméride 3.4.1 (`applis.yaml`, `Dockerfile` régénéré par `tools/dockerfile.py`). Lanceurs inchangés.
+- **Couleur** : rose craie `#df92d8` (oklch 0.76 0.13 330) au lieu du cyan lagon `#5cc6d6`, trop près du socle et de Chambre noire : `app.css` (et les rayures), icône et PNG, filigrane, bandeau du relais. Choix de Julien du 12/12/2026.
+- **Tests d'écran** (`tests/test_ecran.py`, socle 0.12.5) : chaque onglet sur PC, iPhone et 360 px, console propre, aucun débordement ; job « interface » de la CI. Sautés dans l'image (essais de bout en bout).
+- **Garde du socle 0.12.5** : une adresse `/api`, `/ha`, `/externe` inconnue répond 404 en JSON au lieu de la page d'accueil. Test `tests/test_adresses_inconnues.py`.
+- **Jamais essayé sur la vraie installation.**
+
 ## 0.8.0 — 12 décembre 2026 (applis à jour, Registre embarqué, lieux inventés pour l'ouverture de Douze points)
 Demande de Julien du 12/12/2026 : « Regarde les retards et mets à jour le bac à sable ».
 - **Applis à leur dernière version** (`applis.yaml`, `Dockerfile` régénéré) : carnet 3.8.2 → **3.11.0**, Douze points

@@ -6,7 +6,7 @@
   const svg = $derived(
     '<svg xmlns="http://www.w3.org/2000/svg" width="340" height="210" viewBox="0 0 340 210">' +
       '<g transform="rotate(-24 170 105)" font-family="Inter,system-ui,sans-serif" text-anchor="middle" ' +
-      'fill="#5cc6d6" fill-opacity="0.13">' +
+      'fill="#df92d8" fill-opacity="0.13">' +
       '<text x="170" y="104" font-size="26" font-weight="700" letter-spacing="3">BAC À SABLE</text>' +
       `<text x="170" y="128" font-size="13" font-weight="500">${echapper(sousTitre)}</text>` +
       '</g></svg>'
