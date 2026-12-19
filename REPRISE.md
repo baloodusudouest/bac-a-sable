@@ -3,6 +3,8 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (19/12/2026) — 0.10.0 : listes repliables (`Repliable` du socle 0.15.0 : ouvertes jusqu'à 5 éléments, repliées au-delà, aucune mémoire) sur Réglages et Soirée ; laissées telles quelles : navigation et onglets, grilles de cartes (Applis, Scénarios, Personnes inventées ou copiées, téléphones de la soirée en maquettes), Journal (liste principale de l'écran), recherche et choix de fiches carnet (cases à cocher), boutons de choix d'applis et de personnes d'un scénario, listes du guide d'un service. Test : `test_liste_de_plus_de_5_elements_repliee_au_depart`. Applis embarquées inchangées. Jamais essayé sur la vraie installation : l'affichage sur PC et iPhone réels.
+
 ## État (12/12/2026) — 0.9.1 : L'Anneau 0.22.6 embarqué (famille Hôte, pictogramme « clé » ; `applis.yaml` commit 99029fe, `Dockerfile` régénéré). 69 verts ici (sans `BAC_ESSAI_APPLIS`) ; la CI de l'image rejoue le bout en bout. Jamais essayé sur la vraie installation.
 
 ## État (12/12/2026) — 0.9.0 : applis embarquées aux versions du 12/12/2026 (carnet 3.12.0, Douze points 1.22.1, Registre 0.6.2, Gazette 0.33.1, Sillage 0.28.1, Bastide 1.11.2, Scriptorium 0.8.5, Comptoir 0.8.4, Chambre noire 0.11.2, Millésime 2.16.4, Éphéméride 3.4.1) ; couleur rose craie `#df92d8` ; tests d'écran (`tests/test_ecran.py`, job « interface ») ; garde du socle 0.12.5. Bout en bout avec les applis non rejoué ici (`BAC_ESSAI_APPLIS` non construit dans cette session) : la CI de l'image le fait. Jamais essayé sur la vraie installation.

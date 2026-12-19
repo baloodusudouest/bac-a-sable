@@ -1,6 +1,7 @@
 <script>
   // Réglages : la coupure (autotest), les réglages de Douze points, les applis embarquées et leurs versions,
   // la version et la déconnexion.
+  import Repliable from '$lib/components/Repliable.svelte'
   import { onMount } from 'svelte'
   import { api } from '$lib/api.js'
   import { Button } from '$lib/components/ui/button/index.js'
@@ -54,6 +55,7 @@
       </h2>
       <p class="text-sm">{autotest.message}</p>
       {#if autotest.essais?.length}
+        <Repliable titre="Essais de sortie" nombre={autotest.essais.length}>
         <ul class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
           {#each autotest.essais as e}
             <li class="flex justify-between gap-3">
@@ -62,6 +64,7 @@
             </li>
           {/each}
         </ul>
+        </Repliable>
       {/if}
       <p class="text-xs text-muted-foreground">
         Chaque essai part d'un processus monté comme une appli simulée. Le Bac à sable lui-même peut joindre carnet,
@@ -90,7 +93,8 @@
 
   {#if synthese}
     <section class="flex flex-col gap-3 rounded-2xl border bg-card p-5">
-      <h2 class="text-base font-medium">Applis embarquées</h2>
+      <h2 class="sr-only">Applis embarquées</h2>
+      <Repliable titre="Applis embarquées" nombre={synthese.embarquees.length}>
       <ul class="divide-y text-sm">
         {#each synthese.embarquees as a (a.id)}
           <li class="flex justify-between gap-3 py-1.5">
@@ -99,6 +103,7 @@
           </li>
         {/each}
       </ul>
+      </Repliable>
       <p class="text-xs text-muted-foreground">
         Mémoire : Bac à sable {synthese.memoire_bac_mo} Mo, applis lancées {synthese.memoire_applis_mo} Mo.
         Copie depuis carnet : {synthese.carnet_relie ? 'réglée' : 'pas réglée'}.

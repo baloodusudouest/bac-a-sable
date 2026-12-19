@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.10.0 — 19 décembre 2026 (listes repliables)
+Choix de Julien (19/12/2026) : toute liste vit dans un bloc qu'on peut replier pour moins faire défiler ; ouverte au départ jusqu'à 5 éléments, repliée au-delà ; aucune mémoire de l'état (un rechargement repart de l'état de départ). Composant `Repliable` du socle 0.15.0 (`frontend/src/lib/components/Repliable.svelte`, copié tel quel). Les applis embarquées gardent chacune leurs propres listes (leurs versions viennent avec leurs mises à jour).
+- **Listes passées dans `Repliable`** : Réglages › Essais de sortie, › Applis embarquées ; Soirée › Téléphones de la soirée.
+- **Laissées telles quelles** : navigation et onglets, grilles de cartes (Applis, Scénarios, Personnes inventées ou copiées, téléphones de la soirée en maquettes), Journal (liste principale de l'écran), recherche et choix de fiches carnet (cases à cocher), boutons de choix d'applis et de personnes d'un scénario, listes du guide d'un service.
+- Test : `test_liste_de_plus_de_5_elements_repliee_au_depart` (écran PC, iPhone et petit téléphone : Réglages › Applis embarquées, 14 applis, repliée au départ, s'ouvre au clic, se referme, rechargement : repliée de nouveau).
+- **Jamais essayé sur la vraie installation** : l'affichage sur PC et iPhone réels. Applis embarquées inchangées.
+
 ## 0.9.1 — 12 décembre 2026 (L'Anneau 0.22.6)
 - **L'Anneau 0.22.5 → 0.22.6** (famille Hôte et pictogramme « clé » ; la démonstration de l'Anneau a sept familles) : `applis.yaml` (commit 99029fe), `Dockerfile` régénéré par `tools/dockerfile.py`. Choix de Julien du 12/12/2026. Lanceurs inchangés.
 - **Jamais essayé sur la vraie installation.**

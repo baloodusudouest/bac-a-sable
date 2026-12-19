@@ -5,6 +5,7 @@
   // Gazette simulée peut en faire son numéro.
   // 0.7.0 (Douze points 1.20) : « Écran télé et télécommande » : l'écran télé à ouvrir sur le PC, et le QR code de la
   // soirée dans la régie simulée, où le téléphone trouve « Télécommande ».
+  import Repliable from '$lib/components/Repliable.svelte'
   import { onMount, onDestroy } from 'svelte'
   import { api } from '$lib/api.js'
   import { Button } from '$lib/components/ui/button/index.js'
@@ -125,6 +126,7 @@
           Clôturée : carnet simulé l'a reçue ; la Gazette simulée en fait son numéro (« À traiter », ou « Relire Douze points »).
         </p>
       {/if}
+      <Repliable titre="Téléphones de la soirée" nombre={s.telephones.length}>
       <ul class="divide-y text-sm">
         {#each s.telephones as t (t.participation_id)}
           <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
@@ -137,6 +139,7 @@
           </li>
         {/each}
       </ul>
+      </Repliable>
     </section>
 
     <section class="flex flex-col gap-3 rounded-2xl border bg-card p-5">

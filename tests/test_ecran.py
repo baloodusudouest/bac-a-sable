@@ -91,3 +91,31 @@ def test_couleur_rose_craie(navigateur, adresse, taille):
     page, erreurs = ouvrir(navigateur, adresse, taille)
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--app').trim()") == "#df92d8"
     page.close()
+
+
+@pytest.mark.parametrize("taille", TAILLES)
+def test_liste_de_plus_de_5_elements_repliee_au_depart(navigateur, adresse, taille):
+    """0.10.0 (socle 0.15.0) : Réglages › Applis embarquées (plus de 5 applis) est repliée au départ, s'ouvre au clic, se referme,
+    et l'appli n'en garde aucune mémoire (rechargement : repliée de nouveau)."""
+    page, erreurs = ouvrir(navigateur, adresse, taille)
+    page.goto(adresse + "/#/reglages")
+    page.get_by_role("heading", level=1, name="Réglages").wait_for()
+
+    def liste():
+        return page.locator("details[data-repliable]", has=page.locator("summary span.truncate", has_text="Applis embarquées")).first
+
+    liste().wait_for()
+    assert int(liste().locator("summary [aria-label$='éléments']").inner_text()) > 5
+    assert not liste().evaluate("(d) => d.open")                                   # plus de 5 : repliée au départ
+    liste().locator("summary").click()
+    assert liste().evaluate("(d) => d.open")
+    liste().get_by_role("listitem").first.wait_for(state="visible")
+    assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
+    liste().locator("summary").click()
+    assert not liste().evaluate("(d) => d.open")
+    liste().locator("summary").click()                                             # rouverte, puis rechargement : aucune mémoire
+    page.reload()
+    liste().wait_for()
+    assert not liste().evaluate("(d) => d.open")
+    assert erreurs == [], erreurs
+    page.close()
