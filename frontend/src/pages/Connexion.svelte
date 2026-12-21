@@ -1,5 +1,7 @@
 <script>
+  // Connexion au Bac à sable : le mot de passe commun des applis maison (même écran que celui des autres applis).
   import { api } from '$lib/api.js'
+  import { NOM_APPLI, ICONE_APPLI } from '$lib/config.js'
   import { Button } from '$lib/components/ui/button/index.js'
 
   let { onconnecte } = $props()
@@ -24,15 +26,15 @@
 
 <main class="grid min-h-dvh place-items-center px-4">
   <form class="flex w-full max-w-xs flex-col gap-4" onsubmit={envoyer}>
-    <div class="rayures h-2 w-16 rounded-full" aria-hidden="true"></div>
-    <h1 class="titre">Bac à sable</h1>
-    <p class="text-sm text-muted-foreground">Le mot de passe commun des applis maison.</p>
-    <label class="flex flex-col gap-1.5 text-sm">
+    <img src={ICONE_APPLI} alt="" width="48" height="48" class="size-12 rounded-xl" />
+    <h1 class="titre">{NOM_APPLI}</h1>
+    <p class="text-secondaire text-muted-foreground">Le mot de passe commun des applis maison.</p>
+    <label class="flex flex-col gap-1.5 text-secondaire">
       Mot de passe
       <input id="mot-de-passe" type="password" autocomplete="current-password" bind:value={motDePasse}
-             class="h-10 rounded-lg border border-input bg-transparent px-3 text-base outline-none focus:border-ring" required />
+             class="h-10 rounded-lg border border-input bg-transparent px-3 text-courant outline-none focus:border-ring" required />
     </label>
-    {#if erreur}<p class="text-sm text-destructive" role="alert">{erreur}</p>{/if}
+    {#if erreur}<p class="text-secondaire text-destructive" role="alert">{erreur}</p>{/if}
     <Button type="submit" size="lg" disabled={envoi}>{envoi ? 'Connexion…' : 'Se connecter'}</Button>
   </form>
 </main>

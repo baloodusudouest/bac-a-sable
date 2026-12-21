@@ -30,7 +30,7 @@ RACINE = Path(__file__).resolve().parent.parent
 CLE = "cle-anneau-de-test-1234567890"
 IDS = ["carnet"]
 CHAMPS = {"id", "nom", "genre", "cible", "etat", "lit", "ecrit", "reglage", "detail", "verifie_le", "guide",
-          "derniere_ecriture", "gestes"}
+          "derniere_ecriture", "gestes", "contenu", "importe_le", "reglages"}
 
 
 def test_forme_du_contrat_3(client):
@@ -68,7 +68,7 @@ def test_verifier_inconnu_et_pas_relie(client):
 
 
 def test_copies_communes_non_retouchees():
-    assert maison.CONTRAT == 3 and maison.VERSION_SOCLE == "0.11.1"
+    assert maison.CONTRAT == 3 and maison.VERSION_SOCLE == "0.17.8"
     assert maison.empreinte_calculee() == maison.empreinte_ecrite()
     for nom in maison.FICHIERS_INTERFACE:
         chemin = RACINE / "frontend" / "src" / "lib" / "services" / nom

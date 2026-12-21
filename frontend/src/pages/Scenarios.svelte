@@ -2,16 +2,22 @@
   // Scénarios : des personnes + des applis (+ réglages propres à Douze points). 0.4.0 : « Jouer » remet toute la
   // maison simulée à zéro, y verse le scénario (carnet, Douze points, Gazette : les applis branchées) et ouvre l'appli
   // avec celles qu'elle lit. Les applis encore en démo s'ouvrent sur les données de démonstration de leur dépôt.
+  // 0.11.0 (charte 0.17.0) : un seul bouton plein par bloc (« Créer le scénario » ; « Jouer sur … » en contour), choix des
+  // applis et des personnes en boutons du socle, « Supprimer » par appui maintenu (BoutonMaintenu) et noté au Journal
+  // (annulable tant que le numéro est libre), date de la dernière partie écrite « 20 déc. 2026, 11:06 ».
   import { onMount } from 'svelte'
   import { api } from '$lib/api.js'
   import { Button } from '$lib/components/ui/button/index.js'
+  import BoutonMaintenu from '$lib/components/BoutonMaintenu.svelte'
+  import Attente from '$lib/components/Attente.svelte'
+  import Vide from '$lib/components/Vide.svelte'
+  import { dateHeure, accord } from '$lib/format.js'
   import Play from '@lucide/svelte/icons/play'
   import Copy from '@lucide/svelte/icons/copy'
   import Pin from '@lucide/svelte/icons/pin'
-  import Trash2 from '@lucide/svelte/icons/trash-2'
   import LoaderCircle from '@lucide/svelte/icons/loader-circle'
 
-  let scenarios = $state([])
+  let scenarios = $state(null)
   let applis = $state([])
   let personnes = $state([])
   let message = $state('')
@@ -66,7 +72,7 @@
       if (appli === 'douze-points') location.hash = '#/soiree'
       else if (onglet) onglet.location = r.adresse
       const ouvertes = (r.ouvertes || []).join(', ')
-      message = r.versees ? `Maison remise à zéro ; ${r.personnes} personnes versées. Lancées : ${ouvertes}.`
+      message = r.versees ? `Maison remise à zéro ; ${accord(r.personnes, 'personne')} versée${r.personnes > 1 ? 's' : ''}. Lancées : ${ouvertes}.`
                           : `Maison remise à zéro. ${nomAppli(appli)} est encore en démo : elle s'ouvre sur les données de son dépôt.`
     } catch (err) {
       onglet?.close()
@@ -86,92 +92,98 @@
 
 <header class="mb-6">
   <h1 class="titre">Scénarios</h1>
-  <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+  <p class="mt-1 max-w-prose text-secondaire text-muted-foreground">
     Jouer un scénario remet toute la maison simulée à zéro et y verse ses personnes : carnet, Douze points et la Gazette
     se parlent comme dans la vraie maison. Rejouer, c'est repartir du même point.
   </p>
 </header>
 
 <form class="flex flex-col gap-4 rounded-2xl border bg-card p-5" onsubmit={creer}>
-  <h2 class="text-base font-medium">Nouveau scénario</h2>
-  <label class="flex flex-col gap-1 text-sm">Nom
-    <input bind:value={nouveau.nom} required maxlength="80" placeholder="Soirée à huit, famille Garnier…"
-           class="h-9 max-w-md rounded-lg border border-input bg-transparent px-3" />
+  <h2 class="text-courant font-medium">Nouveau scénario</h2>
+  <label class="flex flex-col gap-1 text-secondaire">Nom
+    <input bind:value={nouveau.nom} required maxlength="80" placeholder="Soirée à huit, anniversaire d'été…"
+           class="h-10 max-w-md rounded-lg border border-input bg-transparent px-3 text-courant" />
   </label>
   <fieldset class="flex flex-col gap-2">
-    <legend class="mb-1 text-sm">Applis</legend>
+    <legend class="mb-1 text-secondaire">Applis</legend>
     <div class="flex flex-wrap gap-1.5">
       {#each applis as a (a.id)}
-        <button type="button" aria-pressed={nouveau.applis.includes(a.id)} onclick={() => (nouveau.applis = basculer(nouveau.applis, a.id))}
-                class="h-8 rounded-full border px-3 text-sm text-muted-foreground aria-pressed:border-transparent aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+        <Button size="sm" variant={nouveau.applis.includes(a.id) ? 'secondary' : 'outline'} aria-pressed={nouveau.applis.includes(a.id)}
+                onclick={() => (nouveau.applis = basculer(nouveau.applis, a.id))}>
           {a.nom}
-        </button>
+        </Button>
       {/each}
     </div>
   </fieldset>
   <fieldset class="flex flex-col gap-2">
-    <legend class="mb-1 flex items-center gap-3 text-sm">
+    <legend class="mb-1 flex items-center gap-3 text-secondaire">
       Personnes ({nouveau.personnes.length} sur {personnes.length})
-      <button type="button" class="text-primary underline-offset-4 hover:underline" onclick={() => (nouveau.personnes = personnes.map((p) => p.id))}>toutes</button>
-      <button type="button" class="text-primary underline-offset-4 hover:underline" onclick={() => (nouveau.personnes = [])}>aucune</button>
+      <Button variant="link" size="sm" onclick={() => (nouveau.personnes = personnes.map((p) => p.id))}>toutes</Button>
+      <Button variant="link" size="sm" onclick={() => (nouveau.personnes = [])}>aucune</Button>
     </legend>
     {#if personnes.length}
-      <div class="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto">
+      <div class="flex flex-wrap gap-1.5">
         {#each personnes as p (p.id)}
-          <button type="button" aria-pressed={nouveau.personnes.includes(p.id)} onclick={() => (nouveau.personnes = basculer(nouveau.personnes, p.id))}
-                  class="h-8 max-w-60 truncate rounded-full border px-3 text-sm text-muted-foreground aria-pressed:border-transparent aria-pressed:bg-secondary aria-pressed:text-foreground">
+          <Button size="sm" variant={nouveau.personnes.includes(p.id) ? 'secondary' : 'outline'} aria-pressed={nouveau.personnes.includes(p.id)}
+                  onclick={() => (nouveau.personnes = basculer(nouveau.personnes, p.id))} class="max-w-60 truncate">
             {nomDe(p)}
-          </button>
+          </Button>
         {/each}
       </div>
     {:else}
-      <p class="text-sm text-muted-foreground">Aucune personne : <a href="#/personnes" class="text-primary underline">en inventer</a> d'abord.</p>
+      <p class="text-secondaire text-muted-foreground">Aucune personne : <a href="#/personnes" class="text-app-texte underline">en inventer</a> d'abord.</p>
     {/if}
   </fieldset>
   {#if nouveau.applis.includes('douze-points')}
     <fieldset class="flex flex-wrap gap-4">
-      <legend class="mb-1 text-sm">Douze points</legend>
-      <label class="flex flex-col gap-1 text-sm">Téléphones simulés
-        <input type="number" min="0" max="60" bind:value={nouveau.telephones} class="h-9 w-24 rounded-lg border border-input bg-transparent px-3" />
+      <legend class="mb-1 text-secondaire">Douze points</legend>
+      <label class="flex flex-col gap-1 text-secondaire">Téléphones simulés
+        <input type="number" min="0" max="60" bind:value={nouveau.telephones} class="h-10 w-24 rounded-lg border border-input bg-transparent px-3 text-courant" />
       </label>
-      <label class="flex flex-col gap-1 text-sm">Chansons
-        <input type="number" min="1" max="26" bind:value={nouveau.chansons} class="h-9 w-24 rounded-lg border border-input bg-transparent px-3" />
+      <label class="flex flex-col gap-1 text-secondaire">Chansons
+        <input type="number" min="1" max="26" bind:value={nouveau.chansons} class="h-10 w-24 rounded-lg border border-input bg-transparent px-3 text-courant" />
       </label>
-      <label class="flex min-w-60 flex-1 flex-col gap-1 text-sm">Pays (facultatif, séparés par des virgules)
+      <label class="flex min-w-60 flex-1 flex-col gap-1 text-secondaire">Pays (facultatif, séparés par des virgules)
         <input bind:value={nouveau.pays} placeholder="Portugal, Pologne, Moldavie…" maxlength="400"
-               class="h-9 rounded-lg border border-input bg-transparent px-3" />
+               class="h-10 rounded-lg border border-input bg-transparent px-3 text-courant" />
       </label>
-      <label class="flex basis-full items-center gap-2 text-sm">
+      <label class="flex basis-full items-center gap-2 text-secondaire">
         <input type="checkbox" bind:checked={nouveau.cloturee} class="size-4 accent-[var(--primary)]" />
         Soirée déjà clôturée (jouée jusqu'au bout : carnet la reçoit, la Gazette peut en faire son numéro)
       </label>
-      <p class="basis-full text-xs text-muted-foreground">Les invités sans téléphone simulé restent libres pour de vrais iPhone.</p>
+      <p class="basis-full text-petit text-muted-foreground">Les invités sans téléphone simulé restent libres pour de vrais iPhone.</p>
     </fieldset>
   {/if}
-  <Button type="submit" class="self-start" disabled={!nouveau.nom || !nouveau.applis.length}>Créer le scénario</Button>
+  <Button type="submit" class="self-start" attente={!nouveau.nom || !nouveau.applis.length}
+          pourquoi="Donne un nom au scénario et choisis au moins une appli.">Créer le scénario</Button>
 </form>
 
-{#if message}<p class="mt-4 text-sm" role="status">{message}</p>{/if}
+{#if message}<p class="mt-4 text-secondaire" role="status">{message}</p>{/if}
 
+{#if scenarios === null}
+  <Attente nombre={2} libelle="Lecture des scénarios…" class="mt-6" />
+{:else}
 <ul class="mt-6 grid gap-3 md:grid-cols-2">
   {#each scenarios as s (s.id)}
     <li class="flex min-w-0 flex-col gap-3 rounded-2xl border bg-card p-4">
       <div class="flex items-start gap-2">
         <div class="min-w-0 flex-1">
-          <h2 class="truncate text-base font-medium">{s.nom}</h2>
-          <p class="text-xs text-muted-foreground">
-            {s.personnes.length} personnes{s.reglages?.['douze-points']?.cloturee ? ', soirée déjà clôturée' : ''}{s.joue_le ? `, joué le ${new Date(s.joue_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : ', jamais joué'}
+          <h2 class="truncate text-courant font-medium">{s.nom}</h2>
+          <p class="text-petit text-muted-foreground">
+            {accord(s.personnes.length, 'personne')}{s.reglages?.['douze-points']?.cloturee ? ', soirée déjà clôturée' : ''}{s.joue_le ? `, joué le ${dateHeure(s.joue_le)}` : ', jamais joué'}
           </p>
         </div>
-        <button type="button" aria-pressed={s.epingle} aria-label={s.epingle ? 'Désépingler' : 'Épingler (ses copies de vraies fiches ne sont pas effacées)'}
+        <Button variant="ghost" size="icon-sm" aria-pressed={s.epingle}
+                aria-label={s.epingle ? 'Désépingler' : 'Épingler (ses copies de vraies fiches ne sont pas effacées)'}
+                title={s.epingle ? 'Désépingler' : 'Épingler (ses copies de vraies fiches ne sont pas effacées)'}
                 onclick={() => geste(api.put(`/api/scenarios/${s.id}`, { epingle: !s.epingle }))}
-                class="-m-1 grid size-8 place-items-center rounded-md text-muted-foreground aria-pressed:text-primary">
+                class="-my-1 -mr-1 border-transparent text-muted-foreground aria-pressed:text-app-texte">
           <Pin class="size-4" aria-hidden="true" />
-        </button>
+        </Button>
       </div>
       <div class="flex flex-wrap gap-1.5">
         {#each s.applis as a, i}
-          <Button variant={i === 0 ? 'default' : 'outline'} onclick={() => jouer(s, a)} disabled={!!joue}>
+          <Button variant="outline" onclick={() => jouer(s, a)} disabled={!!joue}>
             {#if joue === `${s.id}:${a}`}<LoaderCircle class="size-3.5 animate-spin" aria-hidden="true" />{:else}<Play class="size-3.5" aria-hidden="true" />{/if}
             Jouer sur {nomAppli(a)}{versees(a) ? '' : ' (encore en démo)'}
           </Button>
@@ -181,12 +193,12 @@
         <Button variant="ghost" class="text-muted-foreground" onclick={() => geste(api.post(`/api/scenarios/${s.id}/dupliquer`))}>
           <Copy class="size-3.5" aria-hidden="true" />Dupliquer
         </Button>
-        <Button variant="ghost" class="ml-auto text-muted-foreground" onclick={() => geste(api.del(`/api/scenarios/${s.id}`))}>
-          <Trash2 class="size-3.5" aria-hidden="true" />Effacer
-        </Button>
+        <!-- Supprimer : appui maintenu (PC), « Supprimer » puis « Valider » (écran tactile) ; noté au Journal, annulable -->
+        <BoutonMaintenu forme="icone" nom="Supprimer" class="ml-auto" onconfirme={() => geste(api.del(`/api/scenarios/${s.id}`))} />
       </div>
     </li>
   {:else}
-    <li class="text-sm text-muted-foreground md:col-span-2">Aucun scénario pour l'instant.</li>
+    <li class="md:col-span-2"><Vide titre="Aucun scénario pour l'instant." texte="Un scénario réunit des applis et des personnes à rejouer." /></li>
   {/each}
 </ul>
+{/if}

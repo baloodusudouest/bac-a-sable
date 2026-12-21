@@ -1,7 +1,6 @@
 """API du Bac à sable, sans réseau et sans lancer d'appli."""
 from __future__ import annotations
 
-import sqlite3
 from datetime import datetime, timedelta
 
 from app import base, main
@@ -36,11 +35,13 @@ def test_autotest_rouge_bloque_les_applis(client, monkeypatch):
     assert r.status_code == 409 and "fuite" in r.json()["detail"]
 
 
-def test_quatorze_applis_au_catalogue(client):
+def test_onze_applis_au_catalogue(client):
+    """0.11.0 : Millésime, Transhumance et Éphéméride sont fondues dans Chambre noire 1.0.0 (18/12/2026) : onze applis ;
+    leurs ports 8117, 8120 et 8121 restent libres (la plage publiée de la stack ne change pas)."""
     applis = client.get("/api/applis").json()["applis"]
-    assert len(applis) == 14
+    assert len(applis) == 11
     ports = sorted(a["port"] for a in applis)
-    assert ports == list(range(8110, 8124))        # 0.5.0 : Bastide 8122 ; 0.8.0 : Registre 8123
+    assert ports == [8110, 8111, 8112, 8113, 8114, 8115, 8116, 8118, 8119, 8122, 8123]
     assert all(a["adresse"].endswith(f":{a['port']}") for a in applis)
 
 
@@ -114,7 +115,7 @@ def test_journal_vide_puis_lu(client):
     chemin.write_text('{"quand":"2026-11-19T10:00:00","appli":"carnet","sorte":"ecriture","service":"icloud","action":"PUT /x"}\n'
                       '{"quand":"2026-11-19T10:00:01","appli":"carnet","sorte":"demarrage"}\n'
                       'pas du json\n')
-    j = client.get("/api/journal").json()
+    j = client.get("/api/tentatives").json()
     assert j["compte"]["ecriture"] == 1 and len(j["lignes"]) == 1
 
 

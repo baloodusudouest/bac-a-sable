@@ -121,7 +121,7 @@ def test_livraison_soiree_cloturee_jusque_dans_la_gazette(client):
         assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF", pdf.text[:300]
 
     # rien n'est sorti vers un vrai service ; aucune appli n'a joint un port hors de ses liens
-    journal = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    journal = client.get("/api/tentatives", params={"sorte": "sortie_refusee"}).json()["lignes"]
     print("sorties refusées :", [(x["appli"], x.get("vers")) for x in journal])
     assert not [x for x in journal if x["appli"] in ("gazette", "douze-points", "carnet")
                 and str(x.get("vers", "")).startswith("127.0.0.1:91")]
@@ -255,6 +255,6 @@ def test_registre_annonce_ses_sejours_a_la_gazette_et_a_carnet(client):
     # « Nouveau séjour » : seulement des personnes inventées
     gens = relais(client, "registre", "GET", "/api/personnes").json()
     assert "Copievraie" not in json.dumps(gens, ensure_ascii=False)
-    refus = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    refus = client.get("/api/tentatives", params={"sorte": "sortie_refusee"}).json()["lignes"]
     assert not [x for x in refus if x["appli"] == "registre"], refus
     client.post("/api/applis/registre/arreter")

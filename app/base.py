@@ -5,6 +5,7 @@ sa version embarquée) ; elles sont jetées à chaque « Rejouer » ou « Vider 
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from contextlib import contextmanager
@@ -13,7 +14,7 @@ from pathlib import Path
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS personne (
-    id          INTEGER PRIMARY KEY,
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
     origine     TEXT NOT NULL CHECK (origine IN ('inventee', 'piege', 'reelle')),
     carnet_id   TEXT,
     donnees     TEXT NOT NULL,
@@ -21,7 +22,7 @@ CREATE TABLE IF NOT EXISTS personne (
     cree_le     TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS scenario (
-    id          INTEGER PRIMARY KEY,
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
     nom         TEXT NOT NULL,
     applis      TEXT NOT NULL,      -- liste JSON d'identifiants d'applis
     personnes   TEXT NOT NULL,      -- liste JSON d'identifiants de personnes
@@ -30,7 +31,14 @@ CREATE TABLE IF NOT EXISTS scenario (
     cree_le     TEXT NOT NULL,
     joue_le     TEXT
 );
+CREATE TABLE IF NOT EXISTS meta (
+    cle         TEXT PRIMARY KEY,
+    valeur      TEXT NOT NULL
+);
 """
+
+# 0.11.0 : un numéro effacé n'est plus jamais redonné (sinon un scénario annulé reprenait des personnes qui n'étaient plus les mêmes)
+TABLES_NUMEROTEES = ("personne", "scenario")
 
 
 def maintenant() -> str:
@@ -55,9 +63,40 @@ def base(data: Path):
         cx.close()
 
 
+def _migrer_autoincrement(cx, table: str) -> bool:
+    """Table créée avant la 0.11.0 (numéros réutilisables) : recopiée sans perte avec AUTOINCREMENT ; le compteur repart
+    du plus grand numéro. Rend vrai si elle a été migrée."""
+    ligne = cx.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()
+    if ligne is None or "AUTOINCREMENT" in (ligne["sql"] or "").upper():
+        return False
+    cx.execute(f"ALTER TABLE {table} RENAME TO {table}_ancienne")
+    cx.executescript(SCHEMA)                      # recrée la table (les autres existent déjà : IF NOT EXISTS)
+    cx.execute(f"INSERT INTO {table} SELECT * FROM {table}_ancienne")
+    cx.execute(f"DROP TABLE {table}_ancienne")
+    return True
+
+
 def preparer(data: Path) -> None:
     with base(data) as cx:
         cx.executescript(SCHEMA)
+        for table in TABLES_NUMEROTEES:
+            _migrer_autoincrement(cx, table)
+
+
+def meta_lire(cx, cle: str) -> str | None:
+    r = cx.execute("SELECT valeur FROM meta WHERE cle=?", (cle,)).fetchone()
+    return r["valeur"] if r else None
+
+
+def meta_ecrire(cx, cle: str, valeur: str) -> None:
+    cx.execute("INSERT INTO meta(cle, valeur) VALUES(?,?) ON CONFLICT(cle) DO UPDATE SET valeur=excluded.valeur", (cle, valeur))
+
+
+def empreinte_personne(p: dict) -> str:
+    """Ce qui fait qu'une personne est « la même » : numéro, date de création, origine, identifiant carnet (haché : le
+    Journal ne garde jamais l'identifiant lui-même)."""
+    brut = "|".join(str(p.get(k) or "") for k in ("id", "cree_le", "origine", "carnet_id"))
+    return hashlib.sha256(brut.encode("utf-8")).hexdigest()[:24]
 
 
 # ---------------------------------------------------------------- personnes

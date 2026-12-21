@@ -38,6 +38,7 @@ class Config:
     autotest: bool = True                       # coupé dans les tests (pas de réseau)
     relais: bool = True                         # écouter sur les ports des applis ; coupé dans les tests d'API
     hotes_autotest: tuple = field(default=())   # adresses à essayer en plus (le NAS, Immich, HA…)
+    changelog: Path | None = None               # 0.11.0 : CHANGELOG.md lu par /api/changelog ; None = celui de l'image (main.CHANGELOG)
 
 
 def charger() -> Config:

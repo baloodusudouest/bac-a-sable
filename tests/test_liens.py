@@ -40,7 +40,7 @@ def test_table_des_liens_egale_la_copie_figee_des_flux_du_coffre():
     applis = catalogue(CATALOGUE)
     ecart = L.comparer(L.charger(CATALOGUE), L.flux_figes(FLUX), applis)
     assert ecart == {"manquants": [], "en_trop": []}
-    assert len(L.flux_figes(FLUX)) == 39                       # le coffre en compte 39 (12/12/2026 : Bastide, Registre)
+    assert len(L.flux_figes(FLUX)) == 33                       # 21/12/2026 : le coffre en compte 33 entre ces onze applis
 
 
 def test_copie_figee_sans_adresse_ni_valeur():
@@ -131,7 +131,7 @@ def test_api_des_liens_et_badge_encore_en_demo(client):
     assert sum(1 for x in liens["liens"] if x["branche"]) == 8               # 0.8.0 : + 3 liens de Registre
     applis = {a["id"]: a for a in client.get("/api/applis").json()["applis"]}
     assert {a for a, x in applis.items() if not x["demo"]} == {"carnet", "douze-points", "gazette", "registre"}
-    assert applis["sillage"]["demo"] and applis["millesime"]["demo"]
+    assert applis["sillage"]["demo"] and applis["chambre-noire"]["demo"]
     assert applis["gazette"]["appelle"] == ["carnet", "Douze points"]
     d = client.get("/api/applis").json()
     assert d["memoire_limite_mo"] == 2400 and "max_simultanees" not in d

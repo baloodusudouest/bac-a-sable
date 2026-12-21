@@ -1,7 +1,7 @@
 {
  "source": "carte de la maison (coffre), flux entre applis maison",
- "commit_coffre": "581f1f3",
- "tire_le": "2026-12-12",
+ "commit_coffre": "243cebb",
+ "tire_le": "2026-12-21",
  "flux": [
   {
    "de": "anneau",
@@ -15,6 +15,11 @@
   },
   {
    "de": "anneau",
+   "vers": "chambre-noire",
+   "nature": "cookie"
+  },
+  {
+   "de": "anneau",
    "vers": "gazette",
    "nature": "cookie"
   },
@@ -25,22 +30,7 @@
   },
   {
    "de": "anneau",
-   "vers": "millesime",
-   "nature": "cookie"
-  },
-  {
-   "de": "anneau",
    "vers": "sillage",
-   "nature": "cookie"
-  },
-  {
-   "de": "anneau",
-   "vers": "transhumance",
-   "nature": "cookie"
-  },
-  {
-   "de": "anneau",
-   "vers": "verif-dates-photos",
    "nature": "cookie"
   },
   {
@@ -85,7 +75,12 @@
   },
   {
    "de": "chambre-noire",
-   "vers": "millesime",
+   "vers": "anneau",
+   "nature": "donnees"
+  },
+  {
+   "de": "chambre-noire",
+   "vers": "carnet",
    "nature": "donnees"
   },
   {
@@ -129,21 +124,6 @@
    "nature": "donnees"
   },
   {
-   "de": "millesime",
-   "vers": "anneau",
-   "nature": "donnees"
-  },
-  {
-   "de": "millesime",
-   "vers": "carnet",
-   "nature": "donnees"
-  },
-  {
-   "de": "millesime",
-   "vers": "transhumance",
-   "nature": "commande"
-  },
-  {
    "de": "registre",
    "vers": "carnet",
    "nature": "donnees"
@@ -180,22 +160,12 @@
   },
   {
    "de": "sillage",
-   "vers": "gazette",
+   "vers": "chambre-noire",
    "nature": "donnees"
   },
   {
    "de": "sillage",
-   "vers": "millesime",
-   "nature": "donnees"
-  },
-  {
-   "de": "transhumance",
-   "vers": "anneau",
-   "nature": "donnees"
-  },
-  {
-   "de": "verif-dates-photos",
-   "vers": "anneau",
+   "vers": "gazette",
    "nature": "donnees"
   }
  ]

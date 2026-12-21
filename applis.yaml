@@ -30,8 +30,8 @@ applis:
   anneau:
     nom: L'Anneau
     depot: anneau
-    version: 0.22.6
-    sha: 99029fe5f71106a939b1701d007ea5e0b6462660
+    version: 0.26.0
+    sha: bda83e4466dd2617a146a03ad88e5458aefd8615
     port: 8110
     lanceur: demo
     module: tests.interface.serveur
@@ -44,8 +44,8 @@ applis:
   carnet:
     nom: carnet
     depot: carnet
-    version: 3.12.0
-    sha: 9425a631519923470d211e3db286a34940783c9f
+    version: 3.26.0
+    sha: 38b472080728d5dd9f66366dcc2fb5fd9ff89a14
     port: 8111
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -56,8 +56,8 @@ applis:
   chambre-noire:
     nom: Chambre noire
     depot: chambre-noire
-    version: 0.11.2
-    sha: 2f30b3b971514830338dbda2159cf08756d07cf2
+    version: 1.2.1
+    sha: 1ffb4534425158a3f1db582fd3c1b60d01522d2b
     port: 8112
     lanceur: demo
     module: tools.demo
@@ -71,8 +71,8 @@ applis:
   comptoir:
     nom: Comptoir
     depot: comptoir
-    version: 0.8.4
-    sha: 591524fca3f7a326492b3ac1562de71a092084a9
+    version: 0.11.0
+    sha: 5f4d817346beddcd20196043390400abf647946b
     port: 8113
     lanceur: demo
     module: tools.demo
@@ -85,8 +85,8 @@ applis:
   douze-points:
     nom: Douze points
     depot: douze-points
-    version: 1.22.1
-    sha: 172b0362fe4cc082bc7e3e288b780411e3e34f63
+    version: 1.33.1
+    sha: 0220f1bde2d4751c7e2d605d357a85c4b909ff44
     port: 8114
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -97,8 +97,8 @@ applis:
   gazette:
     nom: Gazette
     depot: gazette
-    version: 0.33.1
-    sha: 9ad9e3de5357c222a7eabb0a78e84dfa401c35ac
+    version: 0.37.1
+    sha: 9406697034efc73eea751dac213e1c264b6152de
     port: 8115
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -109,8 +109,8 @@ applis:
   kit-urgence:
     nom: Kit d'urgence
     depot: kit-urgence
-    version: 2.7.4
-    sha: 62e18ee4b93d8faf5698ca304f9e8c3230b2c623
+    version: 2.10.0
+    sha: d8113a33c6685b762aeccfcd79d03d472aa502eb
     port: 8116
     lanceur: demo
     module: tests.interface.serveur
@@ -121,25 +121,11 @@ applis:
     static: /app/app/static
     personnes: non
     memoire: 400
-  millesime:
-    nom: Millésime
-    depot: millesime
-    version: 2.16.4
-    sha: fd2c58cf53169cda7771505bc924f071c63a7ed9
-    port: 8117
-    lanceur: demo
-    module: tests.interface.serveur
-    args: ["{dossier}", "{port}"]
-    mot_de_passe: essai-essai-essai
-    site: /usr/local/lib/python3.12/site-packages
-    static: /srv/app/static
-    personnes: non
-    memoire: 400
   scriptorium:
     nom: Scriptorium
     depot: scriptorium
-    version: 0.8.5
-    sha: 8f443a061281f017f87c0f65c147de53dfd9d7fb
+    version: 0.10.0
+    sha: 8d5fbdd4ecd7a59fa190401ed2104d7df8df9790
     port: 8118
     lanceur: demo
     module: tools.demo
@@ -152,8 +138,8 @@ applis:
   sillage:
     nom: Sillage
     depot: sillage
-    version: 0.28.1
-    sha: e312b46f3d6bab7c90a4d5a1ca83132c67da6fe6
+    version: 0.31.0
+    sha: 415c350c47179b9caad13a29d9899d4e8cfbd357
     port: 8119
     lanceur: demo
     module: tests.interface.serveur
@@ -163,34 +149,6 @@ applis:
     static: /app/app/static
     personnes: non
     memoire: 300
-  transhumance:
-    nom: Transhumance
-    depot: transhumance
-    version: 0.10.3
-    sha: 19ec9993e48ea163c09f16049e3ec423b4245a51
-    port: 8120
-    lanceur: demo
-    module: tests.interface.serveur
-    args: ["{dossier}", "{port}"]
-    mot_de_passe: essai-essai
-    site: /usr/local/lib/python3.12/site-packages
-    static: /app/app/static
-    personnes: non
-    memoire: 300
-  ephemeride:
-    nom: Éphéméride
-    depot: verif-dates-photos
-    version: 3.4.1
-    sha: ffd0f1bf4c19e8dfa042bb1b969d85ab8d49f982
-    port: 8121
-    lanceur: demo
-    module: tests/interface/serveur.py
-    args: ["{dossier}", "{port}"]
-    mot_de_passe: essai-ephemeride
-    site: /venv/lib/python3.12/site-packages
-    static: /srv/app/static
-    personnes: non
-    memoire: 400
   # 0.5.0 : dépôt PRIVÉ -> copié depuis son image ghcr (voir `source` plus haut). Lanceur écrit ici (lanceurs/bastide.py,
   # appelé par `{lanceurs}`) : le dépôt n'a pas de serveur de démonstration ; l'appli reste « encore en démo » (données de
   # son propre jeu d'essai, liens coupés). Le jeu d'essai de l'appli est chargé au démarrage ; Paperless, carnet,
@@ -203,8 +161,8 @@ applis:
   bastide:
     nom: Bastide
     depot: bastide
-    version: 1.11.2
-    sha: c625dcc53171685933b08c9f23297c1b47c3799c
+    version: 2.4.0
+    sha: 2f1e8cd155ad589f7980c9a3787f2d41cf3009c7
     source: ghcr
     port: 8122
     lanceur: demo
@@ -223,8 +181,8 @@ applis:
   registre:
     nom: Registre
     depot: registre
-    version: 0.6.2
-    sha: 282496517473ad52e23715f3176d6f11ef518a92
+    version: 0.13.1
+    sha: ec852fc52e2b92c6ed0280dfef437f7d55b01988
     port: 8123
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
@@ -247,20 +205,18 @@ liens:
   - {de: anneau, vers: bastide, nature: cookie, portee: hors}
   - {de: anneau, vers: gazette, nature: cookie, portee: hors}
   - {de: anneau, vers: kit-urgence, nature: cookie, portee: hors}
-  - {de: anneau, vers: millesime, nature: cookie, portee: hors}
   - {de: anneau, vers: sillage, nature: cookie, portee: hors}
-  - {de: anneau, vers: transhumance, nature: cookie, portee: hors}
-  - {de: anneau, vers: ephemeride, nature: cookie, portee: hors}
+  - {de: anneau, vers: chambre-noire, nature: cookie, portee: hors}
+  - {de: chambre-noire, vers: anneau, nature: donnees, portee: hors}
+  - {de: chambre-noire, vers: carnet, nature: donnees, appelant: carnet, variable: CARNET_MILLESIME_URL}
+  - {de: sillage, vers: chambre-noire, nature: donnees, appelant: chambre-noire, variable: CHAMBRE_NOIRE_SILLAGE_URL}
   - {de: carnet, vers: anneau, nature: donnees, portee: hors}
   - {de: comptoir, vers: anneau, nature: donnees, portee: hors}
   - {de: douze-points, vers: anneau, nature: donnees, portee: hors}
   - {de: gazette, vers: anneau, nature: donnees, portee: hors}
   - {de: kit-urgence, vers: anneau, nature: donnees, portee: hors}
-  - {de: millesime, vers: anneau, nature: donnees, portee: hors}
   - {de: scriptorium, vers: anneau, nature: donnees, portee: hors}
   - {de: sillage, vers: anneau, nature: donnees, portee: hors}
-  - {de: transhumance, vers: anneau, nature: donnees, portee: hors}
-  - {de: ephemeride, vers: anneau, nature: donnees, portee: hors}
   - {de: bastide, vers: anneau, nature: donnees, portee: hors}
   - {de: carnet, vers: douze-points, nature: donnees, appelant: douze-points, variable: DOUZE_POINTS_CARNET_URL}
   - {de: carnet, vers: gazette, nature: donnees, appelant: gazette, variable: GAZETTE_CARNET_URL}
@@ -268,17 +224,13 @@ liens:
   - {de: carnet, vers: bastide, nature: donnees, appelant: bastide, variable: BASTIDE_CARNET_URL}
   - {de: carnet, vers: registre, nature: donnees, appelant: registre, variable: REGISTRE_CARNET_URL}
   - {de: carnet, vers: sillage, nature: donnees, appelant: sillage, variable: SILLAGE_CARNET_URL}
-  - {de: chambre-noire, vers: millesime, nature: donnees, appelant: millesime}
   - {de: chambre-noire, vers: sillage, nature: donnees, appelant: sillage}
   - {de: douze-points, vers: carnet, nature: donnees, appelant: douze-points, variable: DOUZE_POINTS_CARNET_URL}
   - {de: douze-points, vers: gazette, nature: donnees, appelant: gazette, variable: GAZETTE_DOUZE_POINTS_URL}
   - {de: gazette, vers: carnet, nature: donnees, appelant: gazette, variable: GAZETTE_CARNET_URL}
-  - {de: millesime, vers: carnet, nature: donnees, appelant: carnet, variable: CARNET_MILLESIME_URL}
-  - {de: millesime, vers: transhumance, nature: commande, appelant: millesime}
   - {de: scriptorium, vers: comptoir, nature: donnees, portee: main}
   - {de: sillage, vers: carnet, nature: donnees, appelant: carnet, variable: CARNET_SILLAGE_URL}
   - {de: sillage, vers: gazette, nature: donnees, appelant: gazette, variable: GAZETTE_SILLAGE_URL}
-  - {de: sillage, vers: millesime, nature: donnees, appelant: millesime, variable: MILLESIME_SILLAGE_URL}
   - {de: registre, vers: carnet, nature: donnees, appelant: registre, variable: REGISTRE_CARNET_URL}
   - {de: registre, vers: gazette, nature: donnees, appelant: registre, variable: REGISTRE_GAZETTE_URL}
   - {de: registre, vers: sillage, nature: donnees, appelant: registre, variable: REGISTRE_SILLAGE_URL}

@@ -6,6 +6,7 @@
   // 0.7.0 (Douze points 1.20) : « Écran télé et télécommande » : l'écran télé à ouvrir sur le PC, et le QR code de la
   // soirée dans la régie simulée, où le téléphone trouve « Télécommande ».
   import Repliable from '$lib/components/Repliable.svelte'
+  import Attente from '$lib/components/Attente.svelte'
   import { onMount, onDestroy } from 'svelte'
   import { api } from '$lib/api.js'
   import { Button } from '$lib/components/ui/button/index.js'
@@ -72,17 +73,17 @@
 
 <header class="mb-6">
   <h1 class="titre">Soirée</h1>
-  <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+  <p class="mt-1 max-w-prose text-secondaire text-muted-foreground">
     Une soirée Douze points jouée par des téléphones simulés. Les prénoms qui restent libres attendent de vrais iPhone.
   </p>
 </header>
 
-{#if erreur}<p class="mb-4 text-sm text-destructive" role="alert">{erreur}</p>{/if}
+{#if erreur}<p class="mb-4 text-secondaire text-destructive" role="alert">{erreur}</p>{/if}
 
 {#if s && !pret}
   <section class="rounded-2xl border bg-card p-5">
-    <h2 class="text-base font-medium">Pas de soirée en cours</h2>
-    <p class="mt-1 max-w-prose text-sm text-muted-foreground">
+    <h2 class="text-courant font-medium">Pas de soirée en cours</h2>
+    <p class="mt-1 max-w-prose text-secondaire text-muted-foreground">
       Crée un scénario avec Douze points et des personnes, puis « Jouer sur Douze points » : la soirée est montée
       comme le ferait l'hôte (invités, chansons inventées, ouverture), et les téléphones t'attendent ici.
     </p>
@@ -92,17 +93,17 @@
   <div class="grid gap-3 lg:grid-cols-[2fr_1fr]">
     <section class="flex flex-col gap-4 rounded-2xl border bg-card p-5">
       <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-base font-medium">{s.telephones.length} téléphones simulés, {s.chansons} chansons</h2>
-        <a class="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href={s.adresse} target="_blank" rel="noopener">
+        <h2 class="text-courant font-medium">{s.telephones.length} téléphones simulés, {s.chansons} chansons</h2>
+        <a class="inline-flex items-center gap-1 text-secondaire text-app-texte underline-offset-4 hover:underline" href={s.adresse} target="_blank" rel="noopener">
           Régie de l'hôte<ExternalLink class="size-3.5" aria-hidden="true" />
         </a>
       </div>
       <div class="flex flex-wrap items-end gap-4">
-        <label class="flex flex-col gap-1 text-sm">
+        <label class="flex flex-col gap-1 text-secondaire">
           Une note toutes les {tempo} s environ
           <input type="range" min="1" max="30" step="1" bind:value={tempo} class="w-48 accent-[var(--app)]" />
         </label>
-        <label class="flex items-center gap-2 text-sm">
+        <label class="flex items-center gap-2 text-secondaire">
           <input type="checkbox" bind:checked={envoyer} class="size-4 accent-[var(--app)]" />Envoyer à la fin
         </label>
       </div>
@@ -120,14 +121,14 @@
           </Button>
         {/if}
       </div>
-      {#if s.message}<p class="text-sm" role="status">{s.message}</p>{/if}
+      {#if s.message}<p class="text-secondaire" role="status">{s.message}</p>{/if}
       {#if s.cloturee}
-        <p class="text-sm text-muted-foreground">
+        <p class="text-secondaire text-muted-foreground">
           Clôturée : carnet simulé l'a reçue ; la Gazette simulée en fait son numéro (« À traiter », ou « Relire Douze points »).
         </p>
       {/if}
       <Repliable titre="Téléphones de la soirée" nombre={s.telephones.length}>
-      <ul class="divide-y text-sm">
+      <ul class="divide-y text-secondaire">
         {#each s.telephones as t (t.participation_id)}
           <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
             <span class={['size-2 rounded-full', t.etat === 'note' ? 'rayures' : t.etat === 'envoyé' ? 'bg-valide' : t.etat === 'erreur' ? 'bg-destructive' : 'bg-muted-foreground/40']}
@@ -135,7 +136,7 @@
             <span class="min-w-24 font-medium">{t.prenom}</span>
             <span class="text-muted-foreground">{t.profil_nom}{t.prefere ? ` (${t.prefere})` : ''}</span>
             <span class="ml-auto tabular-nums text-muted-foreground">{t.notees}/{s.chansons}, {t.etat}</span>
-            {#if t.erreur}<span class="w-full text-xs text-destructive">{t.erreur}</span>{/if}
+            {#if t.erreur}<span class="w-full text-petit text-destructive">{t.erreur}</span>{/if}
           </li>
         {/each}
       </ul>
@@ -143,30 +144,30 @@
     </section>
 
     <section class="flex flex-col gap-3 rounded-2xl border bg-card p-5">
-      <h2 class="flex items-center gap-2 text-base font-medium"><Smartphone class="size-4" aria-hidden="true" />Avec un vrai iPhone</h2>
+      <h2 class="flex items-center gap-2 text-courant font-medium"><Smartphone class="size-4" aria-hidden="true" />Avec un vrai iPhone</h2>
       {#if s.libres.length}
         <img src={`/api/douze/qr.svg?j=${s.jeton_invite}`} alt="QR code de la soirée simulée" class="w-44 self-center rounded-lg" />
-        <p class="text-sm text-muted-foreground">Prénoms libres : {s.libres.map((l) => l.prenom).join(', ')}.</p>
-        <p class="break-all text-xs text-muted-foreground">{s.lien_invites}</p>
+        <p class="text-secondaire text-muted-foreground">Prénoms libres : {s.libres.map((l) => l.prenom).join(', ')}.</p>
+        <p class="break-all text-petit text-muted-foreground">{s.lien_invites}</p>
       {:else}
-        <p class="text-sm text-muted-foreground">
+        <p class="text-secondaire text-muted-foreground">
           Tous les prénoms ont un téléphone simulé. Pour en garder pour de vrais iPhone, baisse le nombre de téléphones
           dans le scénario (réglage Douze points).
         </p>
       {/if}
-      <p class="text-xs text-muted-foreground">L'iPhone doit être sur le même réseau que le NAS.</p>
+      <p class="text-petit text-muted-foreground">L'iPhone doit être sur le même réseau que le NAS.</p>
     </section>
 
     {#if s.lien_tele}
       <section class="flex flex-col gap-3 rounded-2xl border bg-card p-5" data-ecran-tele>
-        <h2 class="flex items-center gap-2 text-base font-medium"><Tv class="size-4" aria-hidden="true" />Écran télé et télécommande</h2>
-        <a class="inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline" href={s.lien_tele} target="_blank" rel="noopener">
+        <h2 class="flex items-center gap-2 text-courant font-medium"><Tv class="size-4" aria-hidden="true" />Écran télé et télécommande</h2>
+        <a class="inline-flex items-center gap-1 text-secondaire text-app-texte underline-offset-4 hover:underline" href={s.lien_tele} target="_blank" rel="noopener">
           Ouvrir l'écran télé (sur le PC)<ExternalLink class="size-3.5" aria-hidden="true" /></a>
-        <p class="text-sm text-muted-foreground">Clique « Allumer l'écran télé », puis recopie l'écran sur la télé si tu veux (Windows + K). Rien ne part vers la vraie Home Assistant : la pause de la garde HDMI 4 et les lumières arrivent au faux Home Assistant (voir le Journal).</p>
+        <p class="text-secondaire text-muted-foreground">Clique « Allumer l'écran télé », puis recopie l'écran sur la télé si tu veux (Windows + K). Rien ne part vers la vraie Home Assistant : la pause de la garde HDMI 4 et les lumières arrivent au faux Home Assistant (voir Tentatives).</p>
         {#if s.lien_telecommande}
           <img src={`/api/douze/qr-telecommande.svg?s=${s.soiree_id}`} alt="QR code de la télécommande" class="w-44 self-center rounded-lg" />
-          <p class="text-sm text-muted-foreground">Sur ton téléphone (connecté au Bac à sable) : la soirée s'ouvre dans la régie simulée, touche « Télécommande ».</p>
-          <p class="break-all text-xs text-muted-foreground">{s.lien_telecommande}</p>
+          <p class="text-secondaire text-muted-foreground">Sur ton téléphone (connecté au Bac à sable) : la soirée s'ouvre dans la régie simulée, touche « Télécommande ».</p>
+          <p class="break-all text-petit text-muted-foreground">{s.lien_telecommande}</p>
         {/if}
       </section>
     {/if}
@@ -174,10 +175,10 @@
 
   <section class="mt-6">
     <div class="mb-3 flex flex-wrap items-center gap-4">
-      <h2 class="text-lg font-light tracking-tight">Mur de téléphones</h2>
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" bind:checked={mur} class="size-4 accent-[var(--app)]" />Afficher</label>
+      <h2 class="text-intertitre font-light tracking-tight">Mur de téléphones</h2>
+      <label class="flex items-center gap-2 text-secondaire"><input type="checkbox" bind:checked={mur} class="size-4 accent-[var(--app)]" />Afficher</label>
       {#if mur}
-        <label class="flex items-center gap-2 text-sm">Taille
+        <label class="flex items-center gap-2 text-secondaire">Taille
           <select bind:value={echelle} class="h-8 rounded-md border border-input bg-transparent px-2">
             {#each [[0.35, 'Petite'], [0.5, 'Moyenne'], [0.7, 'Grande']] as [v, n]}<option value={v}>{n}</option>{/each}
           </select>
@@ -185,7 +186,7 @@
       {/if}
     </div>
     {#if mur}
-      <p class="mb-3 max-w-prose text-xs text-muted-foreground">
+      <p class="mb-3 max-w-prose text-petit text-muted-foreground">
         Chaque cadre est le vrai écran invité, ouvert au nom du téléphone simulé (lien de saisie de l'hôte) : tu peux
         aussi y noter à sa place.
       </p>
@@ -199,14 +200,14 @@
               <iframe title={`Téléphone de ${t.prenom}`} src={ecranInvite(t)} width="390" height="844"
                       class="absolute top-0 left-0 origin-top-left border-0" style={`transform:scale(${echelle})`}></iframe>
             </div>
-            <span class="text-sm">{t.prenom}</span>
+            <span class="text-secondaire">{t.prenom}</span>
           </li>
         {:else}
-          <li class="col-span-full text-sm text-muted-foreground">Les cadres apparaissent dès qu'un téléphone a choisi son prénom (« Faire noter »).</li>
+          <li class="col-span-full text-secondaire text-muted-foreground">Les cadres apparaissent dès qu'un téléphone a choisi son prénom (« Faire noter »).</li>
         {/each}
       </ul>
     {/if}
   </section>
 {:else if !erreur}
-  <p class="text-sm text-muted-foreground">Lecture…</p>
+  <Attente nombre={3} libelle="Lecture de la soirée…" />
 {/if}

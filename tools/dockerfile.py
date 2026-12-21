@@ -68,7 +68,7 @@ LABEL org.opencontainers.image.title="bac-a-sable" \\
       org.opencontainers.image.source="https://github.com/baloodusudouest/bac-a-sable"
 
 # Paquets système de toutes les applis embarquées : gosu, tzdata (toutes) ; polices (carnet, kit) ;
-# tesseract, pango, harfbuzz (Scriptorium, Kit) ; qpdf, pandoc (Kit) ; exiftool, ffmpeg (Éphéméride)
+# tesseract, pango, harfbuzz (Scriptorium, Kit) ; qpdf, pandoc (Kit) ; exiftool, ffmpeg (Chambre noire : Dater › Pellicule)
 COPY --from=pandoc /pandoc.deb /tmp/pandoc.deb
 RUN apt-get update && apt-get install -y --no-install-recommends \\
         gosu tzdata fonts-dejavu-core tesseract-ocr libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz0b \\
@@ -87,6 +87,7 @@ RUN if [ -d /applis/gazette/site/playwright ]; then \\
 
 WORKDIR /app
 COPY applis.yaml ./applis.yaml
+COPY CHANGELOG.md ./CHANGELOG.md
 COPY app ./app
 COPY garde ./garde
 COPY lanceurs ./lanceurs

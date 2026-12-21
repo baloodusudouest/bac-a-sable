@@ -22,7 +22,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
+from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.websockets import WebSocket
 
 from . import filigrane
@@ -87,6 +87,10 @@ class Relais:
         entetes = {k: v for k, v in request.headers.items() if k.lower() not in SAUTER | {"cookie", "host"}}
         entetes["accept-encoding"] = "identity"
         entetes["x-forwarded-host"] = request.headers.get("host", "")
+        if request.headers.get("host"):
+            # 0.11.0 : l'appli simulée compare l'origine du navigateur à son « Host » (même origine sans Sec-Fetch-Site) :
+            # elle doit recevoir celui que le navigateur a vu, pas 127.0.0.1:<port local>
+            entetes["host"] = request.headers["host"]
         entetes["x-forwarded-proto"] = request.url.scheme
         if self.session and not page_invite(self.ident, request.url.path, request.headers.get("referer", "")):
             entetes["cookie"] = "; ".join(f"{k}={v}" for k, v in self.session.items())

@@ -1,8 +1,10 @@
-// Appels à l'API du Bac à sable. Une réponse 401 renvoie à l'écran de connexion.
+// Appels à l'API du Bac à sable (socle 0.17.8). Une réponse 401 renvoie à l'écran de connexion.
+// `champ` vient du serveur quand l'erreur porte sur un champ du formulaire ({"detail": …, "champ": "date"}).
 export class ErreurApi extends Error {
-  constructor(message, statut) {
+  constructor(message, statut, champ = null) {
     super(message)
     this.statut = statut
+    this.champ = champ
   }
 }
 
@@ -16,7 +18,7 @@ async function appel(methode, chemin, corps) {
   let donnees = null
   try { donnees = await r.json() } catch { /* réponse sans contenu */ }
   if (r.status === 401 && chemin !== '/api/connexion') window.dispatchEvent(new Event('bac-deconnecte'))
-  if (!r.ok) throw new ErreurApi(donnees?.detail || `Le serveur a répondu ${r.status}.`, r.status)
+  if (!r.ok) throw new ErreurApi(donnees?.detail || `Le serveur a répondu ${r.status}.`, r.status, donnees?.champ ?? null)
   return donnees
 }
 

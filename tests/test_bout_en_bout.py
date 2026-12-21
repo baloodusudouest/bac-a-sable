@@ -97,7 +97,7 @@ def test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele(client):
     # dévoilement et clôture : les scènes partent au faux Home Assistant
     assert client.post("/api/douze/cloturer").status_code == 200
     for _ in range(50):
-        lignes = client.get("/api/journal", params={"sorte": "ecriture"}).json()["lignes"]
+        lignes = client.get("/api/tentatives", params={"sorte": "ecriture"}).json()["lignes"]
         ha = [x["action"] for x in lignes if x.get("service") == "home-assistant.bac-a-sable"]
         if any("scène" in a for a in ha):
             break
@@ -105,7 +105,7 @@ def test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele(client):
     print("faux Home Assistant :", ha)
     assert any("soirée démarrée" in a for a in ha), ha
     assert any("scène" in a for a in ha), ha
-    refus = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    refus = client.get("/api/tentatives", params={"sorte": "sortie_refusee"}).json()["lignes"]
     assert not [x for x in refus if x["appli"] == "douze-points"], refus
     client.post("/api/applis/douze-points/arreter")
 
@@ -131,7 +131,7 @@ def test_douze_points_122_ouverture_avec_lieux_inventes(client):
     assert all(g["lieu"]["precision"] == "maison" for g in d["groupes"])
     assert len(d["empreinte"]) == 20 and d["film"]["present"] is False
     assert "Chez nous" not in [g["prenom"] for g in d["invites"]]     # Ma fiche n'est jamais un invité
-    refus = client.get("/api/journal", params={"sorte": "sortie_refusee"}).json()["lignes"]
+    refus = client.get("/api/tentatives", params={"sorte": "sortie_refusee"}).json()["lignes"]
     assert not [x for x in refus if x["appli"] in ("carnet", "douze-points")], refus
     client.post("/api/applis/douze-points/arreter")
 
@@ -179,14 +179,14 @@ def test_carnet_avec_les_personnes_du_scenario(client):
     # l'interface n'est pas bâtie hors de l'image : on vérifie seulement que la réponse passe le relais
     assert page.status_code in (200, 404)
     # rien n'est sorti : le journal n'a aucune sortie refusée vers un vrai service pendant la lecture
-    journal = client.get("/api/journal", params={"appli": "carnet"}).json()
+    journal = client.get("/api/tentatives", params={"appli": "carnet"}).json()
     assert all(x["sorte"] != "sortie_refusee" or x["vers"].startswith("127.") for x in journal["lignes"])
     client.post("/api/applis/carnet/vider")
     assert not main.ETAT["gestionnaire"].dossier("carnet").exists()
 
 
-TOUTES = ["anneau", "carnet", "chambre-noire", "comptoir", "douze-points", "gazette", "kit-urgence", "millesime",
-          "scriptorium", "sillage", "transhumance", "ephemeride", "bastide"]
+TOUTES = ["anneau", "carnet", "chambre-noire", "comptoir", "douze-points", "gazette", "kit-urgence",
+          "scriptorium", "sillage", "bastide", "registre"]
 
 
 @pytest.mark.parametrize("ident", TOUTES)
@@ -202,7 +202,7 @@ def test_chaque_appli_demarre_et_s_ouvre_par_le_relais(client, ident):
     if page.status_code == 200 and "text/html" in page.headers.get("content-type", ""):
         assert "bac-a-sable-bandeau" in page.text               # le bandeau
         assert "bac-a-sable-filigrane" in page.text             # le filigrane (0.1.2)
-    journal = client.get("/api/journal", params={"appli": ident}).json()["lignes"]
+    journal = client.get("/api/tentatives", params={"appli": ident}).json()["lignes"]
     fuites = [x for x in journal if x["sorte"] == "sortie_refusee"]
     client.post(f"/api/applis/{ident}/arreter")
     # une sortie refusée n'est pas une fuite (la garde a tenu), mais on la veut visible dans le rapport
@@ -226,7 +226,7 @@ def test_bastide_jeu_d_essai_et_services_absents(client):
     assert info["donnees_montees"] is True                      # la marque du volume est posée (première installation)
     sante = asyncio.run(par_le_relais("bastide", "GET", "/health", cookies=cookies)).json()
     assert sante["ok"] is True
-    journal = client.get("/api/journal", params={"appli": "bastide"}).json()["lignes"]
+    journal = client.get("/api/tentatives", params={"appli": "bastide"}).json()["lignes"]
     assert [x for x in journal if x["sorte"] == "sortie_refusee"] == []
     client.post("/api/applis/bastide/arreter")
 
@@ -264,6 +264,6 @@ def test_bastide_lecture_de_demonstration_avec_le_faux_ollama(client):
     assert lignes["taux"]["valeur"] == "0.0185" and lignes["taux"]["moteur"] == "ia"   # venu de l'IA, après la garde
     assert lignes["taux"]["pastille"] == "orange"
     # rien ne sort : seules des adresses 127.0.0.1 ont été jointes
-    journal = client.get("/api/journal", params={"appli": "bastide"}).json()["lignes"]
+    journal = client.get("/api/tentatives", params={"appli": "bastide"}).json()["lignes"]
     assert [x for x in journal if x["sorte"] == "sortie_refusee"] == []
     client.post("/api/applis/bastide/arreter")

@@ -5,6 +5,8 @@ Routes : /health (publique), /api/session, /api/connexion, /api/deconnexion,
 /api/applis (état, démarrer, arrêter, vider), /api/personnes (inventer, pièges, copier depuis carnet, épingler,
 effacer), /api/scenarios (créer, jouer, effacer), /api/douze (soirée simulée, téléphones), /api/journal,
 /api/autotest, /api/reglages, /api/synthese, /api/maison/services (fiches « Connexion », contrat 3),
+0.11.0 (charte 0.17.0) : /api/tentatives (ce que les applis simulées ont tenté ; ancienne route /api/journal), /api/journal…
+(le Journal commun du socle), /api/etat, /api/changelog, /api/restaurer, /api/maison/a-traiter (contrat 4),
 0.4.0 : /api/liens (liens entre applis simulées), /api/maison/remise-a-zero (aperçu et remise à zéro de toute la
 maison simulée), /api/douze/cloturer ; /externe/sauvegarde (jeton commun, pour l'Anneau), puis l'interface.
 Les applis simulées sont servies par le relais, chacune sur son port (app/relais.py) ; le faux annuaire de l'Anneau
@@ -17,16 +19,19 @@ import contextlib
 import json
 import logging
 import platform
+import re
+import shutil
+import sqlite3
 import time
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import date, datetime
 from importlib.metadata import version as version_paquet
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 
-from . import __version__, annuaire, autotest, base, douze, liens, maison, personnes
+from . import __version__, annuaire, autotest, base, douze, journal as historique, liens, maison, personnes
 from .auth import COMMUN, DUREE, Sessions, en_https
 from .config import APPLI, Config, charger
 from .processus import Gestionnaire, catalogue
@@ -42,7 +47,21 @@ REGLAGES_DEFAUTS = {
     "douze_chansons": 12,
 }
 REGLAGES_VARIABLES: dict[str, str] = {}
-EXCLUS_SAUVEGARDE: tuple[str, ...] = ()
+# 0.11.0 (charte § 3.9) : le Bac à sable n'a AUCUN réglage d'usage secret. L'adresse de carnet et le jeton commun vivent dans la
+# stack (Config), jamais dans reglages.json ni dans une réponse de l'API. La liste est explicite, même vide : un futur réglage
+# secret y entrerait, et test_secrets_jamais_dans_l_api le vérifie.
+REGLAGES_SECRETS: tuple[str, ...] = ()
+# Libellés du Journal et de l'écran Réglages : une seule table (rendue par GET /api/reglages, « noms »)
+REGLAGES_LIBELLES: dict = {"douze_tempo": "Secondes entre deux notes d'un téléphone",
+                           "douze_telephones": "Téléphones simulés", "douze_chansons": "Chansons"}
+# Bornes de l'écran (les mêmes que celles des champs) : refusées par le serveur, avec le champ en cause, avant toute écriture
+REGLAGES_BORNES: dict = {"douze_tempo": (0, 120), "douze_telephones": (0, 60), "douze_chansons": (1, 26)}
+EXCLUS_SAUVEGARDE: tuple[str, ...] = tuple(k for k in REGLAGES_SECRETS if not maison.est_secret(k))
+JOUR = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+TACHE_DONNEES = "ecriture-du-dossier"
+PERIODE_DONNEES_S = 3600
+ID_TUILE_DONNEES = "donnees"
+AVANCE_COPIES_JOURS = 5     # une copie de vraie fiche est signalée dans « À traiter » 5 jours avant d'être effacée
 
 
 def cfg() -> Config:
@@ -60,6 +79,203 @@ def _lire_generation(c: Config) -> int:
         return 0
 
 
+def _essai_ecriture(dossier: Path) -> str:
+    """Écrit un fichier d'essai puis l'efface. « ok » ; « ecriture » : l'écriture est refusée (volume plein, en lecture
+    seule, parti) ; « effacement » : l'écriture passe mais le fichier d'essai ne s'efface pas (le dossier reste utilisable)."""
+    essai = dossier / ".essai-ecriture"
+    try:
+        essai.write_text("ok")
+    except OSError:
+        return "ecriture"
+    try:
+        essai.unlink()
+    except OSError:
+        return "effacement"
+    return "ok"
+
+
+def _inscriptible(dossier: Path) -> bool:
+    resultat = _essai_ecriture(dossier)
+    if resultat == "effacement":
+        journal.warning("le dossier de données accepte l'écriture mais pas l'effacement du fichier d'essai")
+    return resultat != "ecriture"
+
+
+def verifier_donnees() -> bool:
+    """Essaie d'écrire dans le dossier de données (fichier d'essai créé puis retiré) et garde le résultat dans ETAT.
+    Au démarrage, puis toutes les heures (tâche « ecriture-du-dossier »). Un refus devient une tuile « À traiter », ET le
+    tour échoue (OSError) : la tâche passe en erreur dans /health. Un fichier d'essai qui ne s'efface pas n'est pas un
+    refus d'écriture (avertissement seulement)."""
+    c = ETAT.get("cfg")
+    if c is None:
+        return False
+    avant = ETAT.get("donnees_ecriture")
+    ok = _inscriptible(c.data)
+    ETAT["donnees_ecriture"] = ok
+    if avant is not ok and "a_traiter" in ETAT:
+        ETAT["a_traiter"].oublier()          # l'« À traiter » se recalcule à la prochaine lecture
+    if not ok:
+        journal.warning("le dossier de données refuse l'écriture")
+        raise OSError("le dossier de données refuse l'écriture")
+    return ok
+
+
+async def surveiller_donnees(dormir=asyncio.sleep, tours: int | None = None) -> None:
+    """Boucle d'une heure (tâche régulière du registre TACHES) ; `dormir` et `tours` servent aux tests."""
+    fait = 0
+    while tours is None or fait < tours:
+        await dormir(PERIODE_DONNEES_S)
+        try:
+            async with maison.TACHES.tour_async(TACHE_DONNEES):
+                await asyncio.to_thread(verifier_donnees)
+        except Exception as exc:                                  # noqa: BLE001 — la boucle ne meurt pas
+            journal.warning("essai d'écriture du dossier de données raté (%s)", maison.message_erreur(exc))
+        fait += 1
+
+
+def exiger_ecriture(quoi: str = "") -> None:
+    """Le Bac à sable n'écrit chez AUCUN vrai service (la coupure l'empêche) : il n'a donc pas de mode lecture seule, et
+    cette garde, que le Journal commun demande pour ses annuleurs, ne refuse jamais."""
+    return None
+
+
+# ---------------------------------------------------------------- Journal commun (charte § 11)
+# Une ligne par chose faite, en phrase du quotidien. Origines : « ecran » (un geste de l'écran), « automatique » (la purge
+# des copies de vraies fiches), « externe » (jamais ici). Jamais de nom de personne réelle dans une ligne ni dans `avant`.
+
+def _noter(quoi: str, phrase: str, origine: str = "ecran", service: str | None = None, avant: dict | None = None,
+           apres: dict | None = None, annulable: bool = False, detail: str | None = None):
+    """Écrit au Journal ; rend le numéro de la ligne (None si le Journal est absent ou en panne : une panne du Journal
+    n'empêche jamais le geste, il est déjà fait)."""
+    j = ETAT.get("journal")
+    if j is None:
+        return None
+    try:
+        return j.ecrire(quoi, phrase, origine, service, avant=avant, apres=apres, annulable=annulable, detail=detail)
+    except Exception as exc:                                       # noqa: BLE001
+        journal.warning("geste fait, mais non noté au Journal (%s)", maison.message_erreur(exc))
+        return None
+
+
+def _borner(valeurs: dict) -> tuple[dict, dict]:
+    """UN SEUL contrôle de bornes, APRÈS conversion (« 9999 » en texte compte comme 9999) : rend (valeurs converties, refus
+    {clé: phrase}). Partagé par PUT /api/reglages, la restauration et l'annuleur du Journal."""
+    propres, refus = {}, {}
+    for cle, v in (valeurs or {}).items():
+        if cle not in REGLAGES_BORNES or cle not in REGLAGES_DEFAUTS:
+            propres[cle] = v
+            continue
+        bas, haut = REGLAGES_BORNES[cle]
+        try:
+            n = maison._meme_type(v, REGLAGES_DEFAUTS[cle])
+        except (TypeError, ValueError):
+            refus[cle] = f"{_libelle_reglage(cle)} : un nombre entre {bas} et {haut}."
+            continue
+        if bas <= n <= haut:
+            propres[cle] = n
+        else:
+            refus[cle] = f"{_libelle_reglage(cle)} : entre {bas} et {haut}."
+    return propres, refus
+
+
+def _libelle_reglage(cle: str) -> str:
+    return REGLAGES_LIBELLES.get(cle, "Un réglage")
+
+
+def _noter_reglages(avant: dict, apres: dict, debut: str = "Réglage modifié") -> None:
+    """Une ligne annulable pour les réglages ordinaires ; une ligne sans AUCUNE valeur, non annulable, pour un secret."""
+    changes = [k for k in apres if apres[k] != avant.get(k)]
+    ordinaires = [k for k in changes if k not in REGLAGES_SECRETS]
+    secrets = [k for k in changes if k in REGLAGES_SECRETS]
+    if ordinaires:
+        noms = ", ".join(_libelle_reglage(k) for k in ordinaires)
+        _noter("reglage", f"{debut} : {noms}", "ecran", avant={k: avant.get(k) for k in ordinaires},
+               apres={k: apres[k] for k in ordinaires}, annulable=True)
+    if secrets:
+        noms = ", ".join(_libelle_reglage(k) for k in secrets)
+        _noter("reglage-secret", f"{debut} : {noms}", "ecran")
+
+
+def _defaire_reglage(avant, apres) -> None:
+    """Annuleur : remet l'ancienne valeur seulement si la valeur actuelle est encore celle d'après (vérifié et écrit sous le
+    même verrou)."""
+    nouveau, refus = _borner(avant or {})
+    if refus:
+        raise historique.PlusAnnulable("L'ancienne valeur n'est plus permise : rien n'a été remis.")
+    try:
+        ETAT["reglages"].changer_si(apres or {}, nouveau)
+    except maison.ValeurChangee as exc:
+        raise historique.PlusAnnulable("Ce réglage a changé depuis : rien n'a été remis.") from exc
+
+
+APPLIS_RETIREES = ("millesime", "transhumance", "ephemeride")     # fondues dans Chambre noire 1.0.0 (18/12/2026)
+
+
+def _applis_connues(liste) -> list[str]:
+    """Les applis d'un scénario qui sont encore au catalogue (une appli retirée n'y reste jamais, à la lecture comme au rejeu)."""
+    return [a for a in (liste or []) if isinstance(a, str) and a in g().applis]
+
+
+def _net(s: dict) -> dict:
+    """Le scénario tel que l'écran et le rejeu le voient : applis inconnues et leurs réglages retirés."""
+    applis = _applis_connues(s.get("applis"))
+    reglages = s.get("reglages") if isinstance(s.get("reglages"), dict) else {}
+    return {**s, "applis": applis, "reglages": {k: v for k, v in reglages.items() if k in applis}}
+
+
+def _defaire_scenario_supprime(avant, apres) -> None:
+    """Annuleur d'un scénario supprimé : le remet (même numéro, applis encore au catalogue, NON épinglé) seulement si rien n'a
+    pris sa place depuis. Une personne ne revient dans le scénario que si elle est encore la MÊME (empreinte gardée dans
+    `avant` : numéro, création, origine, identifiant carnet) : jamais une autre fiche qui aurait repris son numéro."""
+    s = (avant or {}).get("scenario")
+    if not isinstance(s, dict) or not isinstance(s.get("id"), int):
+        raise historique.PlusAnnulable("Cette ligne ne peut plus être annulée.")
+    empreintes = (avant or {}).get("empreintes") if isinstance((avant or {}).get("empreintes"), dict) else {}
+    s = _net(s)
+    if not s["applis"]:
+        raise historique.PlusAnnulable("Aucune de ses applis n'existe plus : rien n'a été remis.")
+    with base.base(cfg().data) as cx:
+        if base.lire_scenario(cx, s["id"]) is not None:
+            raise historique.PlusAnnulable("Un scénario porte déjà ce numéro : rien n'a été remis.")
+        presentes = {p["id"]: p for p in base.personnes(cx)}
+        memes = [pid for pid in s.get("personnes") or []
+                 if pid in presentes and empreintes.get(str(pid)) == base.empreinte_personne(presentes[pid])]
+        cx.execute("INSERT INTO scenario(id, nom, applis, personnes, reglages, epingle, cree_le, joue_le) VALUES(?,?,?,?,?,?,?,?)",
+                   (s["id"], s["nom"], json.dumps(s["applis"]), json.dumps(memes),
+                    json.dumps(s.get("reglages") or {}, ensure_ascii=False), 0,
+                    s.get("cree_le") or base.maintenant(), s.get("joue_le")))
+
+
+def _migrations_0_11(data: Path) -> None:
+    """Une seule fois : les applis retirées sortent des scénarios existants, et leurs dossiers de données (dans le dossier du
+    Bac à sable SEULEMENT) sont effacés."""
+    with base.base(data) as cx:
+        if base.meta_lire(cx, "scenarios-sans-applis-retirees") is None:
+            for r in cx.execute("SELECT id, applis, reglages FROM scenario").fetchall():
+                s = _net({"applis": json.loads(r["applis"]), "reglages": json.loads(r["reglages"])})
+                cx.execute("UPDATE scenario SET applis=?, reglages=? WHERE id=?",
+                           (json.dumps(s["applis"]), json.dumps(s["reglages"], ensure_ascii=False), r["id"]))
+            base.meta_ecrire(cx, "scenarios-sans-applis-retirees", base.maintenant())
+        fait = base.meta_lire(cx, "dossiers-applis-retirees") is not None
+    if fait:
+        return
+    racine = (data / "applis").resolve()
+    effaces = []
+    for ident in APPLIS_RETIREES:
+        chemin = data / "applis" / ident
+        if chemin.is_symlink():
+            chemin.unlink()                       # le lien, jamais ce qu'il vise
+        elif chemin.is_dir() and chemin.resolve().parent == racine:
+            shutil.rmtree(chemin, ignore_errors=True)
+        else:
+            continue
+        effaces.append(ident)
+    with base.base(data) as cx:
+        base.meta_ecrire(cx, "dossiers-applis-retirees", base.maintenant())
+    if effaces and ETAT.get("journal"):
+        _noter("applis-retirees", "Données simulées des applis retirées effacées (Chambre noire les a absorbées)", "automatique")
+
+
 async def _purger_copies() -> None:
     """Chaque heure : les copies de vraies fiches de plus de 30 jours (ni épinglées, ni dans un scénario épinglé)
     sont effacées pour de bon."""
@@ -73,6 +289,11 @@ async def _purger_copies() -> None:
                 base.compacter(cfg().data)
                 journal.warning("%d copie(s) de vraies fiches effacée(s) (plus de %d jours)", len(vieilles),
                                 cfg().duree_copies_jours)
+                n = len(vieilles)
+                _noter("purge-copies", f"{n} copie{'s' if n > 1 else ''} de vraie{'s' if n > 1 else ''} fiche{'s' if n > 1 else ''} "
+                       f"effacée{'s' if n > 1 else ''} (gardée{'s' if n > 1 else ''} {cfg().duree_copies_jours} jours)",
+                       "automatique", service="carnet")
+                A_TRAITER.oublier()
         except Exception:  # noqa: BLE001 — la purge ne doit jamais arrêter l'appli
             journal.exception("purge des copies")
         await asyncio.sleep(3600)
@@ -96,16 +317,36 @@ async def cycle(app: FastAPI):
     c = ETAT.get("cfg") or charger()
     c.data.mkdir(parents=True, exist_ok=True)
     base.preparer(c.data)
-    reglages = maison.Reglages(c.data / "reglages.json", REGLAGES_DEFAUTS, REGLAGES_VARIABLES)
+    # Le Journal s'ouvre d'abord ; si sa base ne s'ouvre pas, l'appli démarre quand même (Journal absent, routes en 503).
+    ETAT["journal"] = app.state.journal = None
+    try:
+        ETAT["journal"] = app.state.journal = historique.Journal(c.data / "journal.db")
+        ETAT["journal"].annuleur("reglage", _defaire_reglage)
+        ETAT["journal"].annuleur("scenario-supprime", _defaire_scenario_supprime)
+    except (OSError, sqlite3.Error) as exc:
+        journal.warning("Journal indisponible (%s)", maison.message_erreur(exc))
+    reglages = maison.Reglages(c.data / "reglages.json", REGLAGES_DEFAUTS, REGLAGES_VARIABLES, REGLAGES_SECRETS)
     gestion = Gestionnaire(c, catalogue(c.catalogue), liens.charger(c.catalogue))
     sessions = Sessions(APPLI, c.password, _lire_generation(c))
     ETAT.update(cfg=c, reglages=reglages, sessions=sessions, gestionnaire=gestion, demarrage=time.monotonic())
+    ETAT["a_traiter"] = A_TRAITER
+    _migrations_0_11(c.data)
     ETAT.setdefault("lire_anneau", None)
+    # le dossier de données s'essaie d'abord (au démarrage puis toutes les heures) ; un refus fait échouer le tour, jamais le démarrage
+    maison.TACHES.declarer(TACHE_DONNEES, PERIODE_DONNEES_S)
+    try:
+        with maison.TACHES.tour(TACHE_DONNEES):
+            verifier_donnees()
+    except OSError:
+        pass                                  # déjà dit : ETAT["donnees_ecriture"] vaut False, la tâche est en erreur
     relais = {a: Relais(gestion, a, lambda cookies: ETAT["sessions"].connecte(cookies)) for a in gestion.applis}
     ETAT["relais"] = relais
     ETAT["regie"] = douze.Regie(relais["douze-points"]) if "douze-points" in relais else None
     await asyncio.to_thread(_faire_autotest)
-    taches = [asyncio.create_task(gestion.veiller()), asyncio.create_task(_purger_copies())]
+    taches = [asyncio.create_task(gestion.veiller()), asyncio.create_task(_purger_copies()),
+              asyncio.create_task(surveiller_donnees())]
+    if ETAT["journal"] is not None:
+        taches.append(asyncio.create_task(ETAT["journal"].planifier_purge()))
     if c.annuaire:
         taches.append(await annuaire.servir(annuaire.FauxAnnuaire(gestion), gestion.port_annuaire))
     if c.relais:
@@ -133,12 +374,36 @@ app = FastAPI(title=APPLI, version=__version__, lifespan=cycle, docs_url=None, r
 @app.middleware("http")
 async def garde(request: Request, appel):
     chemin = request.url.path
-    if chemin.startswith("/api/") and chemin not in PUBLIQUES and not ETAT["sessions"].connecte(request.cookies):
-        return JSONResponse({"detail": "Connexion nécessaire."}, status_code=401)
+    if chemin.startswith("/api/"):
+        if chemin not in PUBLIQUES and not ETAT["sessions"].connecte(request.cookies):
+            return JSONResponse({"detail": "Connexion nécessaire."}, status_code=401)
+        # 0.11.0 : toute écriture venue d'un autre site est refusée, quelle que soit la route
+        if request.method not in ("GET", "HEAD", "OPTIONS") and chemin != "/api/connexion":
+            try:
+                _origine_permise(request)
+            except HTTPException as exc:
+                return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
     reponse = await appel(request)
     if chemin.startswith(("/api/", "/externe/")):
         reponse.headers["Cache-Control"] = "no-store"
     return reponse
+
+
+def _origine_permise(request: Request) -> None:
+    """Origin / Sec-Fetch-Site ne doivent pas montrer un autre site (sans exiger de JSON : le middleware l'applique à toute
+    écriture sous /api/)."""
+    # Sec-Fetch-Site est posé par le navigateur lui-même : fiable même derrière Tailscale Serve ou un relais qui réécrit
+    # Host. Sans lui (vieux navigateur, programme), on compare Origin et Host.
+    site = request.headers.get("sec-fetch-site")
+    if site:
+        if site not in ("same-origin", "none"):
+            raise HTTPException(403, "Demande venue d'un autre site : refusée.")
+        return
+    origine = request.headers.get("origin")
+    if origine:
+        hote = origine.split("://", 1)[-1].split("/", 1)[0]
+        if hote != request.headers.get("host"):
+            raise HTTPException(403, "Demande venue d'un autre site : refusée.")
 
 
 # ================================================================ fiches « Connexion » (0.2.0, contrat 3, socle 0.11.0)
@@ -163,6 +428,65 @@ SERVICES.ajouter(
     reglage="BAC_CARNET_URL et MAISON_JETON", essai=_essai_carnet)
 # Monté APRÈS la garde : le dernier middleware ajouté passe en premier.
 maison.monter_services(app, SERVICES, lambda r: "sessions" in ETAT and ETAT["sessions"].connecte(r.cookies))
+
+
+def _session_ok(r) -> bool:
+    return "sessions" in ETAT and ETAT["sessions"].connecte(r.cookies)
+
+
+@app.middleware("http")
+async def _meme_origine_des_fiches(request: Request, appel):
+    """« Vérifier » d'une fiche (POST /api/maison/services/{id}/verifier) passe par la route du socle, montée avant la garde :
+    le contrôle de même origine est refait ici. L'Anneau appelle depuis son serveur, sans en-tête de navigateur : rien à refuser."""
+    if request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path.startswith(maison.CHEMIN_SERVICES + "/"):
+        try:
+            _origine_permise(request)
+        except HTTPException as exc:
+            return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+    return await appel(request)
+
+
+# ================================================================ « À traiter » lu par l'Anneau (contrat 4)
+# Ce qui attend une décision du propriétaire, avec le MÊME calcul que l'écran (GET /api/maison/a-traiter). Les ids sont ceux des tuiles de l'écran.
+
+def _copies_bientot_effacees() -> int:
+    """Copies de vraies fiches que la purge effacera dans moins de 5 jours, sauf si le propriétaire les épingle."""
+    if "cfg" not in ETAT:
+        return 0
+    try:
+        with base.base(cfg().data) as cx:
+            return len(base.copies_perimees(cx, max(0, cfg().duree_copies_jours - AVANCE_COPIES_JOURS)))
+    except sqlite3.Error:
+        return 0
+
+
+def _tuiles_a_traiter() -> list[dict]:
+    """Quatre sortes de choses : la coupure non prouvée (rien ne démarre), une appli en erreur, des copies de vraies fiches
+    sur le point d'être effacées (les épingler ou les laisser partir), le dossier de données qui refuse l'écriture (jamais
+    acceptable). Le nombre de copies ne compte que ce qui a une échéance."""
+    tuiles = []
+    if ETAT.get("autotest") and not ETAT["autotest"].get("ok", True):
+        tuiles.append({"id": "coupure", "nom": "Coupure non prouvée", "nombre": 1})
+    if "gestionnaire" in ETAT:
+        en_erreur = sum(1 for a in g().applis if g().etat(a).get("etat") == "erreur")
+        tuiles.append({"id": "applis-en-erreur", "nom": "Applis en erreur", "nombre": en_erreur})
+    tuiles.append({"id": "copies", "nom": "Copies à garder ou laisser partir", "nombre": _copies_bientot_effacees()})
+    if not ETAT.get("donnees_ecriture", True):
+        tuiles.append({"id": ID_TUILE_DONNEES, "nom": "Dossier de données", "nombre": 1})
+    return tuiles
+
+
+A_TRAITER = maison.monter_a_traiter(app, _tuiles_a_traiter, _session_ok, lien="#/a-traiter")
+
+
+@app.middleware("http")
+async def _oublier_a_traiter(request: Request, appel):
+    """Tout geste d'écriture (épingler, effacer, jouer un scénario, démarrer, réglages…) peut changer l'« À traiter » :
+    l'Anneau relit alors un calcul neuf au lieu de celui de la dernière minute."""
+    reponse = await appel(request)
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and reponse.status_code < 400:
+        A_TRAITER.oublier()
+    return reponse
 
 
 def adresse_appli(request: Request, ident: str) -> str:
@@ -267,6 +591,7 @@ async def vider(ident: str):
         ETAT["regie"].soiree = douze.Soiree()
     await g().vider(ident)
     ETAT["relais"][ident].session = {}
+    _noter("vider-appli", f"Données simulées de {g().applis[ident].nom} effacées", "ecran")
     return g().etat(ident)
 
 
@@ -305,6 +630,7 @@ def inventer(corps: dict = Body(...)):
     with base.base(cfg().data) as cx:
         ids = [base.ajouter_personne(cx, "inventee", p) for p in gens]
         _traduire_liens(cx, ids, gens)
+    _noter("personnes-inventees", f"{len(ids)} personne{'s' if len(ids) > 1 else ''} inventée{'s' if len(ids) > 1 else ''} ajoutée{'s' if len(ids) > 1 else ''}", "ecran")
     return {"ajoutees": ids}
 
 
@@ -312,6 +638,7 @@ def inventer(corps: dict = Body(...)):
 def ajouter_pieges():
     with base.base(cfg().data) as cx:
         ids = [base.ajouter_personne(cx, "piege", p) for p in personnes.pieges()]
+    _noter("personnes-pieges", f"{len(ids)} personnes pièges ajoutées", "ecran")
     return {"ajoutees": ids}
 
 
@@ -346,6 +673,9 @@ async def copier(corps: dict = Body(...)):
         for f in fiches:
             if f["carnet_id"] in voulus and f["carnet_id"] not in deja:
                 ajoutees.append(base.ajouter_personne(cx, "reelle", personnes.depuis_carnet(f), f["carnet_id"]))
+    if ajoutees:    # le nombre seulement : jamais le nom d'une vraie personne dans le Journal
+        _noter("copie-carnet", f"{len(ajoutees)} fiche{'s' if len(ajoutees) > 1 else ''} copiée{'s' if len(ajoutees) > 1 else ''} depuis carnet",
+               "ecran", service="carnet")
     return {"ajoutees": ajoutees}
 
 
@@ -378,6 +708,8 @@ def effacer(corps: dict = Body(...)):
         else:
             n = base.effacer_personnes(cx, [int(x) for x in corps.get("ids") or []])
     base.compacter(cfg().data)
+    if n:
+        _noter("personnes-effacees", f"{n} personne{'s' if n > 1 else ''} effacée{'s' if n > 1 else ''} pour de bon", "ecran")
     return {"effacees": n}
 
 
@@ -397,7 +729,7 @@ def _scenario_valide(corps: dict) -> dict:
 @app.get("/api/scenarios")
 def lister_scenarios():
     with base.base(cfg().data) as cx:
-        return {"scenarios": base.scenarios(cx)}
+        return {"scenarios": [_net(s) for s in base.scenarios(cx)]}
 
 
 @app.post("/api/scenarios")
@@ -413,7 +745,7 @@ def changer_scenario(sid: int, corps: dict = Body(...)):
         ancien = base.lire_scenario(cx, sid)
         if not ancien:
             raise HTTPException(404, "Scénario inconnu.")
-        s = _scenario_valide({**ancien, **corps})
+        s = _scenario_valide({**_net(ancien), **corps})
         base.ecrire_scenario(cx, s, sid)
         return base.lire_scenario(cx, sid)
 
@@ -424,13 +756,22 @@ def dupliquer_scenario(sid: int):
         s = base.lire_scenario(cx, sid)
         if not s:
             raise HTTPException(404, "Scénario inconnu.")
+        s = _net(s)
+        if not s["applis"]:
+            raise HTTPException(422, "Aucune de ses applis n'existe plus.")
         return {"id": base.ecrire_scenario(cx, {**s, "nom": f"{s['nom']} (copie)"[:80], "epingle": False})}
 
 
 @app.delete("/api/scenarios/{sid}")
 def effacer_scenario(sid: int):
     with base.base(cfg().data) as cx:
+        s = base.lire_scenario(cx, sid)
+        empreintes = {str(p["id"]): base.empreinte_personne(p) for p in base.personnes(cx, s["personnes"])} if s else {}
         cx.execute("DELETE FROM scenario WHERE id=?", (sid,))
+    if s:
+        # le nom ne va que dans `avant` (jamais dans la phrase lue à l'écran)
+        _noter("scenario-supprime", f"Scénario n°{s['id']} supprimé", "ecran", avant={"scenario": s, "empreintes": empreintes},
+               apres={"scenario": s["id"]}, annulable=True)
     return {"ok": True}
 
 
@@ -439,6 +780,7 @@ def _lire_scenario_complet(sid: int) -> tuple[dict, list[dict]]:
         s = base.lire_scenario(cx, sid)
         if not s:
             raise HTTPException(404, "Scénario inconnu.")
+        s = _net(s)
         detail = base.personnes(cx, s["personnes"])
     return s, detail
 
@@ -479,6 +821,8 @@ async def _remettre_la_maison_a_zero(request: Request, sid: int | None, ouvrir: 
     """0.4.0 : une seule remise à zéro pour toute la maison simulée (verrou commun : aucun démarrage pendant ce temps),
     toutes les bases vidées (Gazette comprise), puis le scénario reversé."""
     s, detail = _lire_scenario_complet(sid) if sid else (None, [])
+    if s and not s["applis"]:                  # validé AVANT d'arrêter ou de vider quoi que ce soit
+        raise HTTPException(422, "Ce scénario n'a plus aucune appli au catalogue : rien n'a été remis à zéro.")
     if s and ouvrir and ouvrir not in s["applis"]:
         raise HTTPException(422, "Cette appli ne fait pas partie du scénario.")
     if ETAT.get("regie"):
@@ -503,6 +847,7 @@ async def jouer_scenario(sid: int, request: Request, corps: dict = Body(default=
     if ident not in s["applis"]:
         raise HTTPException(422, "Cette appli ne fait pas partie du scénario.")
     res = await _remettre_la_maison_a_zero(request, sid, ouvrir=ident)
+    _noter("scenario-joue", f"Scénario n°{s['id']} joué : la maison simulée est repartie de zéro", "ecran")
     return {**res, "appli": ident, "adresse": adresse_appli(request, ident), "personnes": len(detail),
             "versees": g().applis[ident].personnes}
 
@@ -549,7 +894,9 @@ async def remise_a_zero(request: Request, corps: dict = Body(default={})):
     if corps.get("confirmer") is not True:
         raise HTTPException(422, "Confirme la remise à zéro : tout ce qui a été joué dans la maison simulée sera perdu.")
     sid = corps.get("scenario")
-    return await _remettre_la_maison_a_zero(request, int(sid) if sid else None)
+    res = await _remettre_la_maison_a_zero(request, int(sid) if sid else None)
+    _noter("remise-a-zero", "Maison simulée remise à zéro" + (" (un scénario reversé)" if sid else ""), "ecran")
+    return res
 
 
 @app.get("/api/liens")
@@ -647,10 +994,12 @@ def douze_qr_telecommande(request: Request):
     return Response(tampon.getvalue(), media_type="image/svg+xml")
 
 
-# ================================================================ journal
+# ================================================================ tentatives des applis simulées
+# 0.11.0 : cet écran s'appelait « Journal » ; ce nom est réservé au Journal commun de toutes les applis (Réglages). Il
+# garde son contenu : ce que les applis simulées ont tenté (écritures reçues par les faux services, sorties refusées).
 
-@app.get("/api/journal")
-def lire_journal(appli: str = "", sorte: str = "", limite: int = 300):
+@app.get("/api/tentatives")
+def lire_tentatives(appli: str = "", sorte: str = "", limite: int = 300):
     """Ce que les applis simulées ont tenté : écritures reçues par les faux services, sorties refusées."""
     lignes: list[dict] = []
     for ident in g().applis:
@@ -705,17 +1054,45 @@ async def relancer_autotest():
 
 @app.get("/api/reglages")
 def lire_reglages():
-    return {"reglages": ETAT["reglages"].tout()}
+    # `noms` : la table des libellés, la même que celle du Journal ; un réglage secret n'y serait que {"regle", "fin"} (il n'y en a pas)
+    return {"reglages": ETAT["reglages"].vue(), "noms": REGLAGES_LIBELLES}
 
 
 @app.put("/api/reglages")
 def changer_reglages(corps=Body(...)):
     if not isinstance(corps, dict):
         raise HTTPException(400, "Réglages attendus sous la forme {clé: valeur}.")
+    reglages = ETAT["reglages"]
+    corps, refus = _borner(corps)                          # tout est validé avant d'écrire : un refus ne change rien
+    if refus:
+        cle, phrase = next(iter(refus.items()))
+        return JSONResponse({"detail": phrase, "champ": cle}, status_code=400)
     try:
-        return {"reglages": ETAT["reglages"].changer(corps)}
+        avant, apres = reglages.changer_avec_avant(corps)
+    except maison.ValeurRefusee as exc:
+        return JSONResponse({"detail": f"Valeur refusée : {exc}.", "champ": exc.champ}, status_code=400)
     except (TypeError, ValueError) as exc:
         raise HTTPException(400, f"Valeur refusée : {exc}.") from exc
+    _noter_reglages(avant, apres)
+    return {"reglages": reglages.vue()}
+
+
+# ================================================================ état du dossier de données (0.11.0)
+
+@app.get("/api/etat")
+def etat():
+    return {"donnees_ecriture": bool(ETAT.get("donnees_ecriture")), "lecture_seule": False}
+
+
+# ================================================================ journal des versions (0.11.0)
+
+CHANGELOG = Path(__file__).resolve().parent.parent / "CHANGELOG.md"    # dans l'image : /app/CHANGELOG.md (Dockerfile)
+
+
+@app.get("/api/changelog")
+def changelog():
+    """Les 10 dernières versions (Markdown brut, jamais d'HTML) : {"version", "versions": [{version, date, titre, texte}]}."""
+    return {"version": __version__, "versions": maison.lire_changelog(cfg().changelog or CHANGELOG, 10)}
 
 
 @app.get("/api/synthese")
@@ -745,7 +1122,74 @@ def externe_sauvegarde(request: Request):
         raise HTTPException(404, "Not Found")
     if not maison.jeton_valide(maison.jeton_propose(request.headers), acceptes):
         raise HTTPException(401, "Jeton commun manquant ou invalide.")
-    return maison.sauvegarde(APPLI, __version__, ETAT["reglages"].tout(), exclus=EXCLUS_SAUVEGARDE)
+    return maison.sauvegarde(APPLI, __version__, ETAT["reglages"].publics(), exclus=EXCLUS_SAUVEGARDE)
+
+
+def _demander_anneau(le: str = "") -> dict:
+    """Demande à l'Anneau ; ses pannes deviennent des messages clairs (404 rien à restaurer, 503 injoignable)."""
+    if le:
+        try:
+            if not JOUR.match(le):
+                raise ValueError(le)
+            date.fromisoformat(le)                                # « 2026-13-45 » a la bonne forme mais n'est pas une date
+        except ValueError as exc:
+            raise HTTPException(400, "Date attendue sous la forme AAAA-MM-JJ.") from exc
+    try:
+        reponse = maison.lire_sauvegarde(APPLI, le, lire=ETAT.get("lire_anneau"))
+    except Exception as exc:                                  # noqa: BLE001 — urllib, réseau, JSON…
+        if getattr(exc, "code", None) == 404:
+            raise HTTPException(404, "L'Anneau n'a aucune sauvegarde du Bac à sable"
+                                     f"{' le ' + historique.date_courte(le) if le else ''}.") from exc
+        raise HTTPException(503, "L'Anneau ne répond pas : restauration impossible pour l'instant "
+                                 f"({exc.__class__.__name__}).") from exc
+    if not isinstance(reponse, dict):
+        raise HTTPException(503, "Réponse de l'Anneau illisible.")
+    if le and not isinstance(reponse.get("reglages"), dict):
+        raise HTTPException(404, f"L'Anneau n'a aucune sauvegarde du Bac à sable le {historique.date_courte(le)}.")
+    return reponse
+
+
+@app.get("/api/restaurer")
+def restaurer_voir(le: str = ""):
+    if not le:
+        dates = _demander_anneau().get("dates") or []
+        return {"dates": [d for d in dates if isinstance(d, str)]}
+    sauve = _demander_anneau(le)
+    return {"le": le, "version": sauve.get("version", ""),
+            "differences": maison.differences(ETAT["reglages"].publics(), sauve["reglages"], EXCLUS_SAUVEGARDE)}
+
+
+@app.post("/api/restaurer")
+def restaurer(corps: dict = Body(...)):
+    le = str(corps.get("le", ""))
+    if not le:
+        raise HTTPException(400, "Choisis la date de la sauvegarde à restaurer.")
+    sauve = _demander_anneau(le)
+    reglages = ETAT["reglages"]
+    avant: dict = {}                           # valeurs d'avant, prises sous le verrou à chaque changement
+    appliques, ignores = [], []
+    for d in maison.differences(reglages.publics(), sauve["reglages"], EXCLUS_SAUVEGARDE):
+        valeur, refus = _borner({d["cle"]: d["sauve"]})
+        if refus:
+            ignores.append(d["cle"])          # hors des bornes de l'écran : écartée, jamais écrite
+            continue
+        try:
+            d_avant, _ = reglages.changer_avec_avant(valeur)
+            avant.setdefault(d["cle"], d_avant[d["cle"]])
+            appliques.append(d["cle"])
+        except (TypeError, ValueError):
+            ignores.append(d["cle"])          # valeur d'une ancienne version qui n'a plus le bon type
+    journal.warning("réglages restaurés depuis la sauvegarde du %s : %s", le, ", ".join(appliques) or "aucun")
+    if appliques:
+        apres_tout = reglages.tout()
+        _noter_reglages(avant, {k: apres_tout[k] for k in appliques},
+                        f"Réglages restaurés depuis la sauvegarde du {historique.date_courte(le)}")
+    return {"le": le, "appliques": appliques, "ignores": ignores, "reglages": reglages.vue()}
+
+
+# ================================================================ Journal commun (0.11.0)
+# AVANT la route qui sert l'interface (adresse fourre-tout), APRÈS la garde.
+historique.monter(app, _session_ok, exiger_ecriture)
 
 
 # ================================================================ interface

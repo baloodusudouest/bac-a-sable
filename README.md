@@ -4,8 +4,8 @@ Les applis maison, lancées pour de vrai mais sur une **fausse maison** : on y e
 carnet, une soirée Douze points avec des téléphones simulés, ou n'importe quel écran d'une autre appli, sans rien
 écrire chez les vrais services (iCloud, Immich, Home Assistant, Paperless…) et sans créer de faux positifs.
 
-- **Applis** : les 14 applis maison sont embarquées (code de leur dépôt, au commit noté dans `applis.yaml` ; Bastide, au dépôt privé, vient de son image ghcr) et
-  démarrent à la demande, chacune sur son port (8110 à 8123). Arrêt seul après 30 minutes sans usage.
+- **Applis** : les 11 applis maison sont embarquées (code de leur dépôt, au commit noté dans `applis.yaml` ; Bastide, au dépôt privé, vient de son image ghcr) et
+  démarrent à la demande, chacune sur son port (dans la plage 8110 à 8123 ; Millésime, Transhumance et Éphéméride, fondues dans Chambre noire, n'y sont plus). Arrêt seul après 30 minutes sans usage.
 - **Personnes** : inventées (avec liens de famille), pièges (homonymes, accents, dates incomplètes, doublons…), ou
   copies de vraies fiches de carnet (prénom, nom, naissance, genre ; lecture seule ; effacées après 30 jours sauf
   épinglées).
@@ -13,7 +13,8 @@ carnet, une soirée Douze points avec des téléphones simulés, ou n'importe qu
   Douze points reçoivent les personnes ; les autres applis s'ouvrent sur les données de démonstration de leur dépôt.
 - **Soirée** : Douze points monté comme le ferait l'hôte ; téléphones simulés (profils généreux, sévère, fan d'un
   pays…) ; mur de téléphones ; QR code pour rejoindre avec un vrai iPhone.
-- **Journal** : ce que les applis auraient écrit chez les vrais services, et les sorties refusées.
+- **Tentatives** : ce que les applis auraient écrit chez les vrais services, et les sorties refusées.
+- **À traiter**, **Connexion**, **Réglages** et le **Journal commun** (dans Réglages : ce que tu as changé ici, avec « Annuler » quand rien n'a bougé depuis) comme dans les autres applis.
 
 ## Pourquoi rien ne sort
 

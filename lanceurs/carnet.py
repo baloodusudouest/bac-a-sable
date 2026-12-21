@@ -44,7 +44,7 @@ except ImportError:                                # pragma: no cover — carnet
     lieux = None
 from app.carnet import Carnet  # noqa: E402
 from tests.faux_icloud import FauxICloud  # noqa: E402
-from tests.faux_services import FauxImmich, FauxTreemich  # noqa: E402
+from tests.faux_services import FauxGramps, FauxImmich  # noqa: E402     # carnet 3.23 : l'arbre est Racines (Gramps), lu seulement
 from tests.interface import serveur as demo  # noqa: E402
 from tests.test_carnet import _config, carte_simple  # noqa: E402
 
@@ -161,13 +161,12 @@ def preparer(dossier: Path, scenario: dict) -> Carnet:
     immich = FauxImmich()
     immich.personnes = doubles_immich(personnes)
     immich.photos = {x["id"]: [f"{x['id']}-a", f"{x['id']}-b"] for x in immich.personnes}
-    services = {"icloud": ic, "immich": immich, "treemich": FauxTreemich(),
+    services = {"icloud": ic, "immich": immich, "arbre": FauxGramps(),
                 "synology": FauxICloud("", utilisateur="carnet", mot_de_passe="syno")}
     plus = {"ma_fiche": HOTE} if lieux is not None else {}
     cfg = _config(dossier, password=os.environ["BAS_MOT_DE_PASSE"], static=Path(main.__file__).parent / "static",
                   millesime_jeton="demo", **plus)
     c = Carnet(cfg, {k: v.transport() for k, v in services.items()} | {"millesime": demo.faux_millesime()})
-    c.treemich().facteur_attente = 0
     with c.ecriture():
         icloud.relire(c, "Bac à sable")
     liaisons.donnees(c)
