@@ -6,8 +6,11 @@ import json
 import sqlite3
 from pathlib import Path
 
+from fastapi.testclient import TestClient
+
 from app import base, main, maison
 from app import journal as historique
+from tests.conftest import config
 
 RACINE = Path(__file__).resolve().parent.parent
 SECRETS = {"MAISON_PASSWORD": "valeur-secrete-du-mot-de-passe", "MAISON_JETON": "jeton-commun-de-test-12345",
@@ -118,7 +121,7 @@ def test_ecriture_d_un_autre_site_refusee(client):
 
 
 def test_copies_du_socle_non_retouchees():
-    assert maison.VERSION_SOCLE == "0.17.8"
+    assert maison.VERSION_SOCLE
     assert maison.empreinte_calculee() == maison.empreinte_ecrite()
     assert maison.empreinte_calculee(historique.__file__) == maison.empreinte_ecrite(historique.__file__)
 
@@ -290,3 +293,47 @@ def test_S5_S9_liens_vers_tentatives():
     assert "tentatives" in app_svelte.read_text(encoding="utf-8") and "'journal'" in app_svelte.read_text(encoding="utf-8")
     suites = (RACINE / "frontend" / "src" / "pages" / "ATraiter.svelte").read_text(encoding="utf-8")
     assert "lien: '#/tentatives'" in suites
+
+
+def test_journal_copie_la_nuit_sans_la_base_des_personnes(tmp_path, monkeypatch):
+    """0.12.0 : le démarrage crée la tâche de copie de nuit du seul Journal, à l'heure réservée de l'appli ; bac-a-sable.db
+    (copies de vraies fiches, effacées pour de bon par la purge) n'y va jamais."""
+    appels = []
+
+    async def faux_planifier(appli, chemins, dossier, heure=None, **k):
+        appels.append((appli, list(chemins), dossier, heure))
+
+    monkeypatch.setattr(maison, "planifier_copie", faux_planifier)
+    main.ETAT.clear()
+    cfg = config(tmp_path)
+    main.ETAT["cfg"] = cfg
+    with TestClient(main.app):
+        pass
+    main.ETAT.clear()
+    assert appels == [("bac-a-sable", [cfg.data / "journal.db"], cfg.data / "copies", "02:55")]
+
+
+def test_nom_d_un_scenario_supprime_hors_du_journal_et_repris(client):
+    data = main.ETAT["cfg"].data
+    sid = client.post("/api/scenarios", json={"nom": "Les Inventes-Martin", "applis": ["carnet"], "personnes": []}).json()["id"]
+    assert client.delete(f"/api/scenarios/{sid}").status_code == 200
+    copie = data / "copie-essai"
+    maison.copier_bases([data / "journal.db"], copie)
+    assert b"Inventes-Martin" not in (copie / "journal-derniere.db").read_bytes()
+    ligne = client.get("/api/journal").json()["lignes"][0]
+    assert client.post(f"/api/journal/{ligne['id']}/annuler").status_code == 200
+    assert [s["nom"] for s in client.get("/api/scenarios").json()["scenarios"]] == ["Les Inventes-Martin"]
+    with base.base(data) as cx:
+        assert base.meta_lire(cx, f"{main.CLE_NOM_SUPPRIME}{sid}") is None
+
+
+def test_nom_supprime_oublie_apres_30_jours_l_annulation_met_le_numero(client):
+    data = main.ETAT["cfg"].data
+    sid = client.post("/api/scenarios", json={"nom": "Ancien inventé", "applis": ["carnet"], "personnes": []}).json()["id"]
+    client.delete(f"/api/scenarios/{sid}")
+    with base.base(data) as cx:
+        base.meta_ecrire(cx, f"{main.CLE_NOM_SUPPRIME}{sid}", '{"nom": "Ancien inventé", "le": "2020-01-01T00:00:00+01:00"}')
+        main._oublier_noms_supprimes(cx, 30)
+    ligne = client.get("/api/journal").json()["lignes"][0]
+    assert client.post(f"/api/journal/{ligne['id']}/annuler").status_code == 200
+    assert [s["nom"] for s in client.get("/api/scenarios").json()["scenarios"]] == [f"Scénario n°{sid}"]

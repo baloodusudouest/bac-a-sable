@@ -168,7 +168,7 @@
             <div class="flex items-start gap-2">
               <span class="min-w-0 flex-1 truncate font-medium" title={nomDe(p)}>{nomDe(p)}</span>
               <span class="shrink-0 text-petit text-muted-foreground">{ORIGINES[p.origine]}</span>
-              <Button variant="ghost" size="icon-sm" aria-pressed={p.epinglee} aria-label={p.epinglee ? 'Désépingler' : 'Épingler'}
+              <Button variant="ghost" size="icon-sm" data-selection="propre" aria-pressed={p.epinglee} aria-label={p.epinglee ? 'Désépingler' : 'Épingler'}
                       title={p.epinglee ? 'Désépingler' : 'Épingler'} onclick={() => epingler(p)}
                       class="-my-1 -mr-1 border-transparent text-muted-foreground aria-pressed:text-app-texte">
                 <Pin class="size-3.5" aria-hidden="true" />

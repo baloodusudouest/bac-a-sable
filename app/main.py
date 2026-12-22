@@ -24,7 +24,7 @@ import shutil
 import sqlite3
 import time
 from contextlib import asynccontextmanager
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from importlib.metadata import version as version_paquet
 from pathlib import Path
 
@@ -223,6 +223,17 @@ def _net(s: dict) -> dict:
     return {**s, "applis": applis, "reglages": {k: v for k, v in reglages.items() if k in applis}}
 
 
+CLE_NOM_SUPPRIME = "nom-scenario-supprime:"       # table meta : noms des scénarios supprimés, le temps de les annuler
+
+
+def _oublier_noms_supprimes(cx, jours: int) -> None:
+    """Les noms gardés pour l'annulation sont effacés après la même durée que les copies de vraies fiches."""
+    limite = datetime.now().astimezone() - timedelta(days=jours)
+    for r in cx.execute("SELECT cle, valeur FROM meta WHERE cle LIKE ?", (CLE_NOM_SUPPRIME + "%",)).fetchall():
+        if datetime.fromisoformat(json.loads(r["valeur"])["le"]) < limite:
+            cx.execute("DELETE FROM meta WHERE cle=?", (r["cle"],))
+
+
 def _defaire_scenario_supprime(avant, apres) -> None:
     """Annuleur d'un scénario supprimé : le remet (même numéro, applis encore au catalogue, NON épinglé) seulement si rien n'a
     pris sa place depuis. Une personne ne revient dans le scénario que si elle est encore la MÊME (empreinte gardée dans
@@ -240,8 +251,12 @@ def _defaire_scenario_supprime(avant, apres) -> None:
         presentes = {p["id"]: p for p in base.personnes(cx)}
         memes = [pid for pid in s.get("personnes") or []
                  if pid in presentes and empreintes.get(str(pid)) == base.empreinte_personne(presentes[pid])]
+        garde = base.meta_lire(cx, f"{CLE_NOM_SUPPRIME}{s['id']}")
+        # « nom » dans `avant` : lignes écrites avant la 0.12.0 ; sans nom gardé (plus de 30 jours) : son numéro
+        nom = json.loads(garde)["nom"] if garde else s.get("nom") or f"Scénario n°{s['id']}"
+        cx.execute("DELETE FROM meta WHERE cle=?", (f"{CLE_NOM_SUPPRIME}{s['id']}",))
         cx.execute("INSERT INTO scenario(id, nom, applis, personnes, reglages, epingle, cree_le, joue_le) VALUES(?,?,?,?,?,?,?,?)",
-                   (s["id"], s["nom"], json.dumps(s["applis"]), json.dumps(memes),
+                   (s["id"], nom, json.dumps(s["applis"]), json.dumps(memes),
                     json.dumps(s.get("reglages") or {}, ensure_ascii=False), 0,
                     s.get("cree_le") or base.maintenant(), s.get("joue_le")))
 
@@ -282,6 +297,7 @@ async def _purger_copies() -> None:
     while True:
         try:
             with base.base(cfg().data) as cx:
+                _oublier_noms_supprimes(cx, cfg().duree_copies_jours)
                 vieilles = base.copies_perimees(cx, cfg().duree_copies_jours)
                 if vieilles:
                     base.effacer_personnes(cx, vieilles)
@@ -347,6 +363,10 @@ async def cycle(app: FastAPI):
               asyncio.create_task(surveiller_donnees())]
     if ETAT["journal"] is not None:
         taches.append(asyncio.create_task(ETAT["journal"].planifier_purge()))
+        # 0.12.0 : copie de nuit du Journal. bac-a-sable.db reste hors copie : elle peut tenir des copies de vraies fiches,
+        # que la purge efface pour de bon (une copie de nuit les garderait).
+        taches.append(asyncio.create_task(maison.planifier_copie(APPLI, [c.data / "journal.db"], c.data / "copies",
+                                                                 maison.heure_copie(APPLI))))
     if c.annuaire:
         taches.append(await annuaire.servir(annuaire.FauxAnnuaire(gestion), gestion.port_annuaire))
     if c.relais:
@@ -768,9 +788,12 @@ def effacer_scenario(sid: int):
         s = base.lire_scenario(cx, sid)
         empreintes = {str(p["id"]): base.empreinte_personne(p) for p in base.personnes(cx, s["personnes"])} if s else {}
         cx.execute("DELETE FROM scenario WHERE id=?", (sid,))
+        if s:       # pour l'annulation : le nom attend dans bac-a-sable.db, jamais copiée la nuit
+            base.meta_ecrire(cx, f"{CLE_NOM_SUPPRIME}{sid}", json.dumps({"nom": s["nom"], "le": base.maintenant()}, ensure_ascii=False))
     if s:
-        # le nom ne va que dans `avant` (jamais dans la phrase lue à l'écran)
-        _noter("scenario-supprime", f"Scénario n°{s['id']} supprimé", "ecran", avant={"scenario": s, "empreintes": empreintes},
+        # 0.12.0 : le nom (parfois celui de vraies personnes) reste hors du Journal, qui est copié la nuit
+        _noter("scenario-supprime", f"Scénario n°{s['id']} supprimé", "ecran",
+               avant={"scenario": {k: v for k, v in s.items() if k != "nom"}, "empreintes": empreintes},
                apres={"scenario": s["id"]}, annulable=True)
     return {"ok": True}
 

@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.12.0 — 22 décembre 2026 (socle 0.18.1)
+Rattrapage du socle. Les applis simulées ne changent pas (mêmes versions épinglées).
+
+- **Copie de nuit du Journal** (il n'y en avait pas) : `journal.db` est copié à 02:55 (heure de Paris) dans `<données>/copies`. `bac-a-sable.db` reste hors copie : elle peut tenir des copies de vraies fiches, que la purge efface pour de bon.
+- **Boutons à bascule** : filtres des personnes, les deux rangées de filtres de Tentatives (la vue et la sorte), choix d'applis et de personnes d'un scénario : choisi plein de la couleur de l'appli, sinon contour. Les épingles gardent leur style (`data-selection="propre"`).
+- **Journal** : « Annuler » envoie la date et la phrase de la ligne vue (refus si la ligne a changé) ; une annulation ne fige plus l'appli. Aucune ligne du Bac à sable n'efface une donnée à l'annulation : pas d'appui maintenu.
+- **Nom d’un scénario supprimé** : il n’est plus écrit dans le Journal (copié la nuit) ; il attend dans `bac-a-sable.db` pour l’annulation, 30 jours au plus, après quoi le scénario annulé revient sous « Scénario n°… ». Les lignes écrites avant la 0.12.0 gardent leur nom.
+- **Aussi par le socle** : appui maintenu qui ne se confirme plus deux fois ; aucun bouton plein grisé sur une fiche en lecture seule.
+- Prénom retiré de deux commentaires ; tests de version du socle rendus génériques.
+- **Fiches Foyer (carnet 3.27.0)** : rien à adapter ici. Le Bac à sable n'imite pas les sorties de carnet (le carnet simulé est le vrai code, encore épinglé en 3.26.0) et la copie de vraies fiches lit `/gazette/personnes`, que carnet 3.27.0 donne sans les foyers.
+- **Jamais essayé sur la vraie installation** : la copie de nuit, la mise à niveau du `journal.db` en place, l'affichage sur PC et iPhone réels.
+
 ## 0.11.0 — 21 décembre 2026 (charte commune 0.17.0, socle 0.17.8 ; applis à jour ; Chambre noire remplace trois applis)
 Décision du propriétaire (21/12/2026) : « à mettre à jour selon les changements qu'on a faits, c'est tout ». Le Bac à sable suit la charte commune 0.17.0 comme les autres applis, et ses applis simulées passent aux versions du jour.
 

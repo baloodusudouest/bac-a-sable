@@ -3,9 +3,9 @@
 Usage : python lanceurs/gazette.py <dossier> <port>   (lancé dans le code source de la Gazette)
 
 Avant (0.3.x) : la démonstration du dépôt (tools/demo.py), dont le faux Douze points (`DS.exemple()`) donnait les
-« Pays 6, Pays 12 » de la capture de Julien. Elle n'est plus lancée. Désormais :
+« Pays 6, Pays 12 » de la capture du propriétaire. Elle n'est plus lancée. Désormais :
 - **fiches** : lues dans carnet simulé (GAZETTE_CARNET_URL, jeton commun simulé MAISON_JETON), et **seulement les
-  personnes inventées du scénario** (arbitrage de Julien du 20/11/2026) : les copies de vraies fiches restent dans carnet
+  personnes inventées du scénario** (arbitrage du propriétaire, 20/11/2026) : les copies de vraies fiches restent dans carnet
   et Douze points simulés, ce lanceur les écarte. Règle « liste blanche » : une fiche passe si son identifiant de carnet
   est celui d'une personne inventée (ou piège) du scénario (« BAS-<id> », écrit par lanceurs/carnet.py) ; tout le reste,
   dont une fiche inconnue, est écarté. La fiche complète, les parutions et les « journaux » ne sont demandés ou écrits

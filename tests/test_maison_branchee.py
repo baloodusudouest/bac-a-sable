@@ -3,7 +3,7 @@ processus, reliées entre elles par les liens simulés.
 
 Test de livraison (conseil, point 2) : une soirée simulée avec des pays réels est clôturée dans Douze points simulé ;
 la Gazette simulée en fait son numéro avec ces pays, les invités inventés et leurs commentaires — plus de « Pays 6 » —
-et aucune copie de vraie fiche n'y paraît (arbitrage de Julien du 20/11/2026).
+et aucune copie de vraie fiche n'y paraît (arbitrage du propriétaire, 20/11/2026).
 
 Demande BAC_ESSAI_APPLIS (comme test_bout_en_bout.py) ; sautés sinon. La CI les lance dans l'image construite.
 """

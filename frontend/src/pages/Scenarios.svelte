@@ -173,7 +173,7 @@
             {accord(s.personnes.length, 'personne')}{s.reglages?.['douze-points']?.cloturee ? ', soirée déjà clôturée' : ''}{s.joue_le ? `, joué le ${dateHeure(s.joue_le)}` : ', jamais joué'}
           </p>
         </div>
-        <Button variant="ghost" size="icon-sm" aria-pressed={s.epingle}
+        <Button variant="ghost" size="icon-sm" data-selection="propre" aria-pressed={s.epingle}
                 aria-label={s.epingle ? 'Désépingler' : 'Épingler (ses copies de vraies fiches ne sont pas effacées)'}
                 title={s.epingle ? 'Désépingler' : 'Épingler (ses copies de vraies fiches ne sont pas effacées)'}
                 onclick={() => geste(api.put(`/api/scenarios/${s.id}`, { epingle: !s.epingle }))}
