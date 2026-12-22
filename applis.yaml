@@ -44,8 +44,8 @@ applis:
   carnet:
     nom: carnet
     depot: carnet
-    version: 3.26.0
-    sha: 38b472080728d5dd9f66366dcc2fb5fd9ff89a14
+    version: 3.27.1
+    sha: ead5fefed6d9af3193b6bdb8dda0548862b179ca
     port: 8111
     lanceur: bac
     mot_de_passe: essai-bac-a-sable

@@ -258,3 +258,22 @@ def test_registre_annonce_ses_sejours_a_la_gazette_et_a_carnet(client):
     refus = client.get("/api/tentatives", params={"sorte": "sortie_refusee"}).json()["lignes"]
     assert not [x for x in refus if x["appli"] == "registre"], refus
     client.post("/api/applis/registre/arreter")
+
+
+@pytest.mark.skipif(not installee("carnet"), reason="carnet absent")
+def test_le_couple_du_scenario_a_sa_fiche_foyer_dans_carnet(client):
+    """0.13.0 (carnet 3.27) : la fiche « Prénom & Prénom NOM » du couple est un foyer à deux membres (base au schéma 16,
+    faite au démarrage) ; la Gazette ne le voit pas (absent de `/gazette/personnes`)."""
+    ids = client.post("/api/personnes/inventer", json={"nombre": 5, "graine": 11}).json()["ajoutees"]
+    sid = client.post("/api/scenarios", json={"nom": "Foyer", "applis": ["carnet"], "personnes": ids}).json()["id"]
+    r = client.post(f"/api/scenarios/{sid}/jouer", json={"appli": "carnet"})
+    assert r.status_code == 200, r.text
+    fiche = relais(client, "carnet", "GET", "/api/contacts/BAS-FOYER")
+    assert fiche.status_code == 200, fiche.text
+    assert fiche.json()["foyer"] and len(fiche.json()["membres"]) == 2, fiche.text
+    g = main.ETAT["gestionnaire"]
+    carnet_local = f"http://127.0.0.1:{g.applis['carnet'].port_local}"
+    jeton = {"Authorization": f"Bearer {g.jeton}"}
+    gazette = httpx.get(f"{carnet_local}/gazette/personnes", headers=jeton)
+    assert gazette.status_code == 200 and "BAS-FOYER" not in gazette.text and gazette.json()["personnes"]
+    client.post("/api/applis/tout-arreter")

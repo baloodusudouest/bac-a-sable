@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.13.0 — 22 décembre 2026 (carnet 3.27.1, fiches Foyer)
+- **carnet 3.27.1** embarqué à la place de 3.26.0 (fiches Foyer ; la base du carnet simulé passe au schéma 16 à son démarrage).
+- **Un foyer dans les scénarios** : quand les personnes du scénario comptent un couple (lien « conjoint »), carnet simulé a en plus la fiche « Prénom & Prénom NOM » avec le fixe de la maison (numéro de fiction), déjà marquée comme foyer et reliée aux deux personnes. Sans couple dans le scénario, rien de plus.
+- Les autres applis simulées ne voient pas le foyer (la Gazette, Douze points et Registre lisent des personnes seulement).
+- Jamais essayé sur la vraie installation : la construction de l'image, l'affichage du foyer dans le carnet simulé sur PC et iPhone.
+
 ## 0.12.0 — 22 décembre 2026 (socle 0.18.1)
 Rattrapage du socle. Les applis simulées ne changent pas (mêmes versions épinglées).
 

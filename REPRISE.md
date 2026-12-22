@@ -3,6 +3,13 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (22/12/2026) — 0.13.0 : carnet 3.27.1, foyer de démonstration
+
+- `applis.yaml` : carnet 3.27.1 (commit ead5fef), `Dockerfile` régénéré.
+- `lanceurs/carnet.py` : `couple`, `marquer_foyer` — fiche `BAS-FOYER` pour le premier couple du scénario (`foyers.marquer` / `ajouter` de carnet, sans effet avec un carnet d’avant 3.27). Test : `test_le_couple_du_scenario_a_sa_fiche_foyer_dans_carnet` (demande `BAC_ESSAI_APPLIS`).
+- Registre reste en 0.13.1 (la 0.14.0, qui connaît les foyers, n’est pas embarquée) : il ne lit que des personnes.
+- **Jamais essayé sur la vraie installation** : construction de l’image, écran du foyer simulé.
+
 ## État (22/12/2026) — 0.12.0 : socle 0.18.1
 
 - `maison.py`, `journal.py`, `lib/services/` rediffusés (`--journal`) ; bouton, appui maintenu, Journal recopiés du socle.

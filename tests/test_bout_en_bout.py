@@ -174,7 +174,8 @@ def test_carnet_avec_les_personnes_du_scenario(client):
     assert "vandenbroucke" in texte and "ågren" in texte
     gens = {p["id"]: p for p in client.get("/api/personnes").json()["personnes"]}
     assert all(gens[i]["nom"].casefold() in texte for i in ids if gens[i]["nom"])
-    assert len(contacts.json()) == len(ids) + len(pieges) + 1          # 0.8.0 : + « Chez nous » (Ma fiche)
+    assert len(contacts.json()) == len(ids) + len(pieges) + 2  # « Chez nous » (Ma fiche) et, 0.13.0, le foyer du couple
+    assert any(x["uid"] == "BAS-FOYER" for x in contacts.json())
     page = asyncio.run(par_le_relais("carnet", "GET", "/", cookies=cookies_du_bac(client)))
     # l'interface n'est pas bâtie hors de l'image : on vérifie seulement que la réponse passe le relais
     assert page.status_code in (200, 404)

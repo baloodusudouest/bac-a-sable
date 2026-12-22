@@ -35,10 +35,10 @@ COPY --from=py-anneau /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- carnet 3.26.0 (carnet @ 38b4720) ----------
+# ---------- carnet 3.27.1 (carnet @ ead5fef) ----------
 FROM python:3.12-slim-bookworm AS py-carnet
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#38b472080728d5dd9f66366dcc2fb5fd9ff89a14 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/carnet.git#ead5fefed6d9af3193b6bdb8dda0548862b179ca /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-carnet
 COPY --from=py-carnet /src /build

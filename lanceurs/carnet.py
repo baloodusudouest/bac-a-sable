@@ -20,6 +20,10 @@ inventée à Dijon) est choisie dans Réglages › Ma fiche. Les lieux sont calc
 un point par invité et le point de chez nous (zooms et film de l'ouverture). Les copies de vraies fiches n'ont pas
 d'adresse (le Bac à sable n'en copie aucune) : aucun lieu.
 
+0.13.0 (carnet 3.27 et plus, fiches « Foyer ») : si le scénario compte un couple (lien « conjoint »), une fiche
+« Prénom & Prénom NOM » avec le fixe de la maison (numéro de fiction) est ajoutée au faux iCloud, marquée comme foyer et
+reliée aux deux personnes. Un foyer n'est pas une personne : les autres applis simulées ne le voient pas.
+
 Tout passe par les faux services des tests de carnet (MockTransport) : rien ne sort.
 """
 from __future__ import annotations
@@ -42,6 +46,10 @@ try:                                               # carnet 3.9 et plus : lieux 
     from app import lieux  # noqa: E402
 except ImportError:                                # pragma: no cover — carnet plus ancien
     lieux = None
+try:                                               # carnet 3.27 et plus : fiches « Foyer »
+    from app import foyers  # noqa: E402
+except ImportError:                                # pragma: no cover — carnet plus ancien
+    foyers = None
 from app.carnet import Carnet  # noqa: E402
 from tests.faux_icloud import FauxICloud  # noqa: E402
 from tests.faux_services import FauxGramps, FauxImmich  # noqa: E402     # carnet 3.23 : l'arbre est Racines (Gramps), lu seulement
@@ -61,6 +69,8 @@ CENTRES = {"annecy": (45.899, 6.129), "auch": (43.646, 0.586), "bordeaux": (44.8
            "bruxelles": (50.850, 4.352), "geneve": (46.204, 6.143), "montreal": (45.502, -73.567)}
 HOTE = "BAS-HOTE"
 HOTE_ADRESSE = ("3 rue du Bac-à-Sable", "Dijon")
+FOYER = "BAS-FOYER"
+FOYER_TELEPHONE = "+33 5 36 49 00 01"      # 0.13.0 : tranche réservée par l'ARCEP à la fiction
 
 
 def _plat(texte: str) -> str:
@@ -113,6 +123,23 @@ def _bday(naissance: str) -> str:
     return f"BDAY:{naissance}\r\n"
 
 
+def couple(personnes: list[dict]) -> tuple[dict, dict] | None:
+    """0.13.0 : le premier couple (lien « conjoint ») du scénario, ou None."""
+    par_id = {p["id"]: p for p in personnes}
+    for p in personnes:
+        for lien in p.get("liens") or []:
+            autre = par_id.get(lien.get("vers"))
+            if autre and autre is not p and lien.get("relation") == "conjoint" and p.get("prenom") and autre.get("prenom"):
+                return p, autre
+    return None
+
+
+def _nom_du_foyer(a: dict, b: dict) -> str:
+    if a.get("nom") == b.get("nom"):
+        return f"{a['prenom']} & {b['prenom']} {a.get('nom', '')}".strip()
+    return f"{_nom(a)} & {_nom(b)}"
+
+
 def fiches(personnes: list[dict]) -> str:
     par_id = {p["id"]: p for p in personnes}
     vcf = ""
@@ -133,6 +160,11 @@ def fiches(personnes: list[dict]) -> str:
         if p.get("note"):
             extra += f"NOTE:Bac à sable — {p['note']}\r\n"
         vcf += carte_simple(f"BAS-{p['id']:05d}", _nom(p), extra)
+    # 0.13.0 : la fiche du foyer (le fixe de la maison), seulement si carnet sait la marquer
+    duo = couple(personnes) if foyers is not None else None
+    if duo:
+        vcf += carte_simple(FOYER, _nom_du_foyer(*duo), f"TEL;type=HOME:{FOYER_TELEPHONE}\r\n"
+                            "NOTE:Bac à sable — fiche « Foyer »\r\n")
     # 0.8.0 : « Chez nous » (sans prénom : jamais un invité), la fiche de Réglages › Ma fiche
     rue, ville = HOTE_ADRESSE
     vcf += (f"BEGIN:VCARD\r\nVERSION:3.0\r\nN:Chez nous;;;;\r\nFN:Chez nous\r\n"
@@ -155,6 +187,18 @@ def doubles_immich(personnes: list[dict], graine: int = 7) -> list[dict]:
     return res
 
 
+def marquer_foyer(c: Carnet, personnes: list[dict]) -> None:
+    """0.13.0 : la fiche BAS-FOYER devient un foyer relié au couple (une seule fois : la base est gardée)."""
+    duo = couple(personnes) if foyers is not None else None
+    if not duo:
+        return
+    foyers.marquer(c, FOYER)
+    for p in duo:
+        uid = f"BAS-{p['id']:05d}"
+        if uid not in foyers.carte(c).get(FOYER, []):
+            foyers.ajouter(c, FOYER, uid)
+
+
 def preparer(dossier: Path, scenario: dict) -> Carnet:
     personnes = scenario.get("personnes_detail") or []
     ic = FauxICloud(fiches(personnes))
@@ -169,6 +213,7 @@ def preparer(dossier: Path, scenario: dict) -> Carnet:
     c = Carnet(cfg, {k: v.transport() for k, v in services.items()} | {"millesime": demo.faux_millesime()})
     with c.ecriture():
         icloud.relire(c, "Bac à sable")
+    marquer_foyer(c, personnes)
     liaisons.donnees(c)
     if lieux is not None:                           # 0.8.0 : Ma fiche et lieux, par le faux Nominatim
         fichier = getattr(c, "reglages_fichier", None)
