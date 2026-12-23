@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.15.0 — 23 décembre 2026 (Douze points 1.42.0)
+- **Douze points 1.42.0** embarqué à la place de 1.37.0 : une musique mène tout le dévoilement (temps fixes, toujours automatique, « Stop voting »), notes au quart de point, quatre sons dans Réglages avec plusieurs fichiers gardés, section Calage, « Essayer le dévoilement » sur une soirée finie, vidéo de l'ouverture qui se fait seule après la photo apéro, Big 5 et pays hôte sur un seul écran, logo de l'évènement sur tous les sachets et rôle au dos de la carte.
+- Pour entendre tes musiques ici : dans le vrai Douze points, Réglages › Exporter la configuration, puis l'importer dans le Douze points du Bac à sable.
+- Jamais essayé sur la vraie installation : la construction de l'image, le dévoilement simulé en musique.
+
 ## 0.14.0 — 23 décembre 2026 (Douze points 1.37.0)
 - **Douze points 1.37.0** embarqué à la place de 1.33.1 : logo Jury ou Public et logo de l'évènement sur le sachet de l'arrivée, date et heure de la soirée, écran « Inviter » (messages tout prêts, l'IA du PC n'est pas simulée), générique sans éclair.
 - Jamais essayé sur la vraie installation : la construction de l'image, l'arrivée simulée.

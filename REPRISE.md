@@ -3,6 +3,12 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (23/12/2026) — 0.15.0 : Douze points 1.42.0
+
+- `applis.yaml` : Douze points 1.42.0 (commit 7a700ef, avant : 1.37.0), `Dockerfile` régénéré. `lanceurs/douze_points.py` et `app/douze.py` inchangés (`pas_note` est toujours rendu par `/etat`, à 0,25).
+- La musique du dévoilement et l'hymne ne sont pas embarqués : export et import de la configuration de Douze points.
+- **Jamais essayé sur la vraie installation** : construction de l'image, dévoilement simulé en musique.
+
 ## État (23/12/2026) — 0.14.0 : Douze points 1.37.0
 
 - `applis.yaml` : Douze points 1.37.0 (commit 3c53d27, avant : 1.33.1), `Dockerfile` régénéré. `lanceurs/douze_points.py` inchangé.

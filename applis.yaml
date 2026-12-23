@@ -85,8 +85,8 @@ applis:
   douze-points:
     nom: Douze points
     depot: douze-points
-    version: 1.37.0
-    sha: 3c53d2797cc043ee2bf170729ee4e7221758d95d
+    version: 1.42.0
+    sha: 7a700ef7dac32511a458b3c2180af1addf0f44ef
     port: 8114
     lanceur: bac
     mot_de_passe: essai-bac-a-sable
