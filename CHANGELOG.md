@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.14.0 — 23 décembre 2026 (Douze points 1.37.0)
+- **Douze points 1.37.0** embarqué à la place de 1.33.1 : logo Jury ou Public et logo de l'évènement sur le sachet de l'arrivée, date et heure de la soirée, écran « Inviter » (messages tout prêts, l'IA du PC n'est pas simulée), générique sans éclair.
+- Jamais essayé sur la vraie installation : la construction de l'image, l'arrivée simulée.
+
 ## 0.13.0 — 22 décembre 2026 (carnet 3.27.1, fiches Foyer)
 - **carnet 3.27.1** embarqué à la place de 3.26.0 (fiches Foyer ; la base du carnet simulé passe au schéma 16 à son démarrage).
 - **Un foyer dans les scénarios** : quand les personnes du scénario comptent un couple (lien « conjoint »), carnet simulé a en plus la fiche « Prénom & Prénom NOM » avec le fixe de la maison (numéro de fiction), déjà marquée comme foyer et reliée aux deux personnes. Sans couple dans le scénario, rien de plus.

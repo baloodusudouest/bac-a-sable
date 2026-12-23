@@ -3,6 +3,12 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (23/12/2026) — 0.14.0 : Douze points 1.37.0
+
+- `applis.yaml` : Douze points 1.37.0 (commit 3c53d27, avant : 1.33.1), `Dockerfile` régénéré. `lanceurs/douze_points.py` inchangé.
+- L'IA du PC (accroche de l'invitation) n'est pas simulée : sans adresse Ollama, Douze points prend ses messages tout prêts.
+- **Jamais essayé sur la vraie installation** : construction de l'image, arrivée simulée avec les logos (Jury ou Public, évènement).
+
 ## État (22/12/2026) — 0.13.0 : carnet 3.27.1, foyer de démonstration
 
 - `applis.yaml` : carnet 3.27.1 (commit ead5fef), `Dockerfile` régénéré.
