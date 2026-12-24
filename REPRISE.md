@@ -3,6 +3,12 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (24/12/2026) — 0.16.0 : Douze points 1.43.2
+
+- `applis.yaml` : Douze points 1.43.2 (commit 0fa26a4, avant : 1.42.0), `Dockerfile` régénéré.
+- `lanceurs/douze_points.py` : `faux_home_assistant` lit `pays` et `jury` (contrat 2) et répond à la préparation par `lampes_pretes` (appel direct de `main.lumieres_pretes`, 1 s après).
+- **Jamais essayé sur la vraie installation** : construction de l'image, dévoilement simulé avec le fond animé.
+
 ## État (23/12/2026) — 0.15.0 : Douze points 1.42.0
 
 - `applis.yaml` : Douze points 1.42.0 (commit 7a700ef, avant : 1.37.0), `Dockerfile` régénéré. `lanceurs/douze_points.py` et `app/douze.py` inchangés (`pas_note` est toujours rendu par `/etat`, à 0,25).

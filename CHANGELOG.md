@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.16.0 — 24 décembre 2026 (Douze points 1.43.2)
+- **Douze points 1.43.2** embarqué à la place de 1.42.0 : fond animé du dévoilement (le vrai drapeau du pays qui reçoit), mise en place des lampes avant le départ, vrais drapeaux partout, bruit de feutre sur « Stop voting », drapeaux de la remontée en face de leur numéro, « points pour gagner » qui baisse point par point.
+- **Faux Home Assistant** : il répond « les lampes sont prêtes » au bout d'une seconde, sans réseau. Les vraies lampes ne bougent jamais depuis le Bac à sable.
+- Jamais essayé sur la vraie installation : la construction de l'image, le dévoilement simulé avec le fond animé.
+
 ## 0.15.0 — 23 décembre 2026 (Douze points 1.42.0)
 - **Douze points 1.42.0** embarqué à la place de 1.37.0 : une musique mène tout le dévoilement (temps fixes, toujours automatique, « Stop voting »), notes au quart de point, quatre sons dans Réglages avec plusieurs fichiers gardés, section Calage, « Essayer le dévoilement » sur une soirée finie, vidéo de l'ouverture qui se fait seule après la photo apéro, Big 5 et pays hôte sur un seul écran, logo de l'évènement sur tous les sachets et rôle au dos de la carte.
 - Pour entendre tes musiques ici : dans le vrai Douze points, Réglages › Exporter la configuration, puis l'importer dans le Douze points du Bac à sable.

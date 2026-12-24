@@ -14,12 +14,15 @@ Usage : python lanceurs/douze_points.py <dossier> <port>   (lancé dans le code 
   démarrée » (1.20, pause de la garde HDMI 4) lui arrivent, et chacune est notée au journal du Bac à sable
   (« Douze points aurait écrit chez home-assistant.bac-a-sable : scène classement · SE ») ; rien ne part vers la
   vraie Home Assistant (aucune connexion : la fonction d'envoi est remplacée, et la garde coupe le réseau) ;
+- 0.16.0 : ce faux Home Assistant répond « les lampes sont prêtes » au bout d'une seconde (Douze points 1.43 et plus),
+  sans passer par le réseau : sinon chaque dévoilement simulé attendrait 8 s ;
 - la soirée elle-même est montée ensuite par le Bac à sable, par l'API de l'appli (app/douze.py).
 """
 from __future__ import annotations
 
 import os
 import sys
+import threading
 from pathlib import Path
 
 import httpx
@@ -72,15 +75,29 @@ def noter(**champs) -> None:
 
 def faux_home_assistant(url: str, charge: dict) -> int:
     """0.7.0 : reçoit ce que Douze points enverrait au webhook de Home Assistant, le note et répond 200 (comme le
-    vrai webhook). Jamais de prénom dans une scène (contrat 1) : rien de personnel au journal."""
+    vrai webhook). Jamais de prénom dans une scène (contrats 1 et 2) : rien de personnel au journal."""
     phase = str(charge.get("phase") or "?")
     if phase == "soiree":
         quoi = f"soirée démarrée (soirée {charge.get('soiree')}) : garde HDMI 4 en pause jusqu'à 6 h"
     else:
-        code = (charge.get("leader") or {}).get("code") or ""
+        code = (charge.get("pays") or charge.get("leader") or {}).get("code") or ("jury" if charge.get("jury") else "")
         quoi = f"scène {phase}" + (f" · {code}" if code else "") + f" · v{charge.get('version', '?')}"
     noter(service="home-assistant.bac-a-sable", action=f"POST webhook : {quoi}", taille=len(str(charge)))
+    retour = str(charge.get("retour") or "")
+    if phase == "preparation" and "/ha/lumieres-pretes/" in retour:
+        minuterie = threading.Timer(1.0, lampes_pretes, args=(retour.rsplit("/", 1)[-1],))
+        minuterie.daemon = True
+        minuterie.start()
     return 200
+
+
+def lampes_pretes(jeton: str) -> None:
+    """0.16.0 : la réponse du faux Home Assistant, donnée directement à Douze points (rien sur le réseau)."""
+    noter(service="home-assistant.bac-a-sable", action="lampes prêtes (réponse simulée)", taille=0)
+    try:
+        main.lumieres_pretes(jeton)
+    except Exception:  # noqa: BLE001 — dévoilement déjà parti ou fini : plus rien n'attend
+        pass
 
 
 def brancher_faux_home_assistant() -> None:

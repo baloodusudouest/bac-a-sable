@@ -99,12 +99,13 @@ def test_douze_points_120_arrivees_faux_home_assistant_et_ecran_tele(client):
     for _ in range(50):
         lignes = client.get("/api/tentatives", params={"sorte": "ecriture"}).json()["lignes"]
         ha = [x["action"] for x in lignes if x.get("service") == "home-assistant.bac-a-sable"]
-        if any("scène" in a for a in ha):
+        if any("scène" in a for a in ha) and any("lampes prêtes" in a for a in ha):
             break
         asyncio.run(asyncio.sleep(0.2))
     print("faux Home Assistant :", ha)
     assert any("soirée démarrée" in a for a in ha), ha
     assert any("scène" in a for a in ha), ha
+    assert any("lampes prêtes" in a for a in ha), ha          # 0.16.0 : la mise en place reçoit sa réponse
     refus = client.get("/api/tentatives", params={"sorte": "sortie_refusee"}).json()["lignes"]
     assert not [x for x in refus if x["appli"] == "douze-points"], refus
     client.post("/api/applis/douze-points/arreter")
