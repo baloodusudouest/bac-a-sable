@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.17.0 — 24 décembre 2026 (Douze points 1.44.0)
+- **Douze points 1.44.0** embarqué à la place de 1.43.2 : la trame de cœurs sur l'écran d'attente, « Stop voting », le compte à rebours et le podium.
+- Jamais essayé sur la vraie installation : la construction de l'image, les cœurs dans le dévoilement simulé.
+
 ## 0.16.0 — 24 décembre 2026 (Douze points 1.43.2)
 - **Douze points 1.43.2** embarqué à la place de 1.42.0 : fond animé du dévoilement (le vrai drapeau du pays qui reçoit), mise en place des lampes avant le départ, vrais drapeaux partout, bruit de feutre sur « Stop voting », drapeaux de la remontée en face de leur numéro, « points pour gagner » qui baisse point par point.
 - **Faux Home Assistant** : il répond « les lampes sont prêtes » au bout d'une seconde, sans réseau. Les vraies lampes ne bougent jamais depuis le Bac à sable.

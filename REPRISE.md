@@ -3,6 +3,11 @@
 Fichier à lire en premier dans une nouvelle session, et à mettre à jour à chaque fin de session, dans le même commit
 que le code.
 
+## État (24/12/2026) — 0.17.0 : Douze points 1.44.0
+
+- `applis.yaml` : Douze points 1.44.0 (commit 15e9905, avant : 1.43.2), `Dockerfile` régénéré. Lanceur inchangé.
+- **Jamais essayé sur la vraie installation** : construction de l'image, cœurs dans le dévoilement simulé.
+
 ## État (24/12/2026) — 0.16.0 : Douze points 1.43.2
 
 - `applis.yaml` : Douze points 1.43.2 (commit 0fa26a4, avant : 1.42.0), `Dockerfile` régénéré.

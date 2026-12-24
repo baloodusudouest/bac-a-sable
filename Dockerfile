@@ -65,10 +65,10 @@ COPY --from=py-comptoir /src /build
 WORKDIR /build/frontend
 RUN npm ci --no-audit --no-fund && npx vite build --outDir /out --emptyOutDir
 
-# ---------- Douze points 1.43.2 (douze-points @ 0fa26a4) ----------
+# ---------- Douze points 1.44.0 (douze-points @ 15e9905) ----------
 FROM python:3.12-slim-bookworm AS py-douze-points
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libffi-dev && rm -rf /var/lib/apt/lists/*
-ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#0fa26a493dc0498f01c17c8090916b33d7b6d2c2 /src
+ADD --keep-git-dir=false https://github.com/baloodusudouest/douze-points.git#15e99058bf209969ff31aaff3693aaec38635143 /src
 RUN pip install --no-cache-dir --target /site -r /src/requirements.txt && rm -rf /src/.github
 FROM node:22-bookworm-slim AS ui-douze-points
 COPY --from=py-douze-points /src /build
